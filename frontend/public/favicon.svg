@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VitaPulse">
+  <rect width="64" height="64" rx="16" fill="#1F6F5C"/>
+  <path d="M7 32a10 10 0 0 1 10-10h4v20h-4a10 10 0 0 1-10-10Z" fill="#FFFFFF" fill-opacity=".28"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="7" y="22" width="28" height="20" rx="10"/>
+    <path d="M21 22v20"/>
+    <path d="M35 32h4.5l2.6-6 4.2 12 3-8 2 2H60"/>
+  </g>
+</svg>

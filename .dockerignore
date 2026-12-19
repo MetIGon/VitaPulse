@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+frontend/dist
+backend/data
+data
+.git
+.gitignore
+.env
+.env.*
+*.log
+README.md
+TZ.txt
+tz.txt
+brandbook.txt

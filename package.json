@@ -1,0 +1,25 @@
+{
+  "name": "vitapulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VitaPulse — PWA-трекер витаминов и лекарств: приём, напоминания, опрос, PDF-анализы и прогресс.",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c green,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "start": "node backend/src/index.js",
+    "preview": "npm run build && npm start",
+    "test:api": "node backend/scripts/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
