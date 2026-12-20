@@ -23,6 +23,51 @@ interface AuthContextValue {
   updateSettings: (patch: Partial<UserSettings>) => Promise<UserSettings>;
 }
 
+const CACHE_OWNER_KEY = 'vp-cache-owner';
+const PRIVATE_CACHE_PREFIXES = ['vp-api-', 'vp-pdfs-'];
+
+/** Removes user-specific caches (API responses and PDFs) so data never leaks between accounts. */
+async function clearPrivateCaches(): Promise<void> {
+  try {
+    if (typeof caches !== 'undefined') {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => PRIVATE_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix)))
+          .map((key) => caches.delete(key)),
+      );
+    }
+  } catch {
+    /* best effort */
+  }
+  try {
+    if ('serviceWorker' in navigator) {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const worker = registration?.active || registration?.waiting || registration?.installing;
+      worker?.postMessage({ type: 'CLEAR_PRIVATE_CACHES' });
+    }
+  } catch {
+    /* best effort */
+  }
+}
+
+function cacheOwner(): string | null {
+  try {
+    return sessionStorage.getItem(CACHE_OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberCacheOwner(userId: number | null): void {
+  try {
+    if (userId === null) sessionStorage.removeItem(CACHE_OWNER_KEY);
+    else sessionStorage.setItem(CACHE_OWNER_KEY, String(userId));
+  } catch {
+    /* ignore */
+  }
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -43,6 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const data = await api.get<AuthResponse>('/auth/me');
+      const owner = cacheOwner();
+      if (owner && owner !== String(data.user.id)) await clearPrivateCaches();
+      rememberCacheOwner(data.user.id);
       setUser(data.user);
       setSettings(data.settings);
       if (data.settings?.theme) setTheme(data.settings.theme);
@@ -50,6 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const status = (err as { status?: number })?.status;
       // Keep the current session on temporary/offline errors; only clear it when unauthorized.
       if (status === 401 || status === 403) {
+        rememberCacheOwner(null);
+        await clearPrivateCaches();
         setUser(null);
         setSettings(null);
       }
@@ -69,6 +119,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onUnauthorized = () => {
+      rememberCacheOwner(null);
+      void clearPrivateCaches();
       setUser(null);
       setSettings(null);
     };
@@ -79,6 +131,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (contact: string, password: string) => {
       const data = await api.post<AuthResponse>('/auth/login', { contact, password });
+      await clearPrivateCaches();
+      rememberCacheOwner(data.user.id);
       applyAuth(data.user, data.settings);
       return data;
     },
@@ -88,6 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (contact: string, password: string, confirm: string) => {
       const data = await api.post<AuthResponse>('/auth/register', { contact, password, confirm });
+      await clearPrivateCaches();
+      rememberCacheOwner(data.user.id);
       applyAuth(data.user, data.settings);
       return data;
     },
@@ -100,6 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* the local session is cleared anyway */
     }
+    await clearPrivateCaches();
+    rememberCacheOwner(null);
     setUser(null);
     setSettings(null);
   }, []);

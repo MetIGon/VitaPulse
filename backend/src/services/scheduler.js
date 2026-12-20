@@ -48,7 +48,7 @@ export async function runSchedulerTick(now = new Date()) {
     `SELECT u.id AS user_id, u.name, u.is_blocked, s.*
      FROM users u
      JOIN user_settings s ON s.user_id = u.id
-     WHERE u.is_blocked = 0 AND u.role = 'user'`,
+     WHERE u.is_blocked = 0`,
   );
 
   for (const settingsRow of users) {
@@ -70,7 +70,6 @@ export async function runSchedulerTick(now = new Date()) {
     );
     const takenKeys = new Set(logsToday.map((l) => `${l.intake_id}|${l.slot_time}`));
     const delay = Math.max(5, Number(settingsRow.repeat_delay_min) || 45);
-    const reminderWindow = Math.max(delay, 30);
     const defaultReminderMinutes = timeToMinutes(settingsRow.default_reminder_time || '09:00');
 
     for (const intake of intakes) {
@@ -80,11 +79,12 @@ export async function runSchedulerTick(now = new Date()) {
         if (takenKeys.has(`${intake.id}|${slotTime}`)) continue;
         const slotMinutes = timeToMinutes(slotTime);
 
-        // 1. Scheduled reminder
+        // 1. Scheduled reminder (only inside [slot, slot + delay), so it never
+        // overlaps with the missed-dose repeat below).
         if (
           intake.reminderEnabled &&
           minutes >= slotMinutes &&
-          minutes < slotMinutes + reminderWindow
+          minutes < slotMinutes + delay
         ) {
           const dedupKey = `reminder:${intake.id}:${today}:${slotTime}`;
           const title = `Пора принять: ${shortName(intake)}`;
@@ -106,8 +106,8 @@ export async function runSchedulerTick(now = new Date()) {
           }
         }
 
-        // 2. Repeat notification about a missed dose
-        if (settingsRow.repeat_missed && minutes >= slotMinutes + delay) {
+        // 2. Repeat notification about a missed dose (disabled together with the intake reminders)
+        if (intake.reminderEnabled && settingsRow.repeat_missed && minutes >= slotMinutes + delay) {
           const dedupKey = `missed:${intake.id}:${today}:${slotTime}`;
           const notification = createNotification({
             userId,

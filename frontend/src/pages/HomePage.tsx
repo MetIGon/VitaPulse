@@ -125,6 +125,8 @@ export default function HomePage() {
 
   const handleToggle = async (item: DayItem) => {
     if (pending.has(item.key)) return;
+    // Future slots of today cannot be marked as taken yet (the server enforces this as well).
+    if (item.date === today && item.status !== 'taken' && item.slotTime > (data?.nowTime || '')) return;
     setPending((prev) => new Set(prev).add(item.key));
     try {
       if (item.status === 'taken') {
@@ -416,6 +418,7 @@ export default function HomePage() {
                     const taken = item.status === 'taken';
                     const missed = item.status === 'missed';
                     const due = item.due && !taken;
+                    const locked = isToday && !taken && !due && item.slotTime > (data?.nowTime || '');
                     return (
                       <li
                         key={item.key}
@@ -491,23 +494,27 @@ export default function HomePage() {
                         <button
                           type="button"
                           onClick={() => void handleToggle(item)}
-                          disabled={isPending}
+                          disabled={isPending || locked}
                           aria-label={
                             taken
                               ? `Снять отметку о приёме «${item.intake.name}» в ${item.slotTime}`
-                              : `Отметить приём «${item.intake.name}» в ${item.slotTime}`
+                              : locked
+                                ? `Приём «${item.intake.name}» в ${item.slotTime} — время ещё не наступило`
+                                : `Отметить приём «${item.intake.name}» в ${item.slotTime}`
                           }
                           aria-pressed={taken}
-                          title={taken ? 'Снять отметку' : missed ? 'Отметить задним числом' : 'Отметить приём'}
+                          title={taken ? 'Снять отметку' : locked ? 'Время приёма ещё не наступило' : missed ? 'Отметить задним числом' : 'Отметить приём'}
                           className={cn(
                             'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60',
                             taken
                               ? 'bg-mint-500 text-white shadow-[0_10px_20px_-10px_rgba(31,111,92,0.8)] hover:bg-mint-600'
-                              : due
-                                ? 'bg-citrus text-[#14201C] shadow-[0_10px_20px_-8px_rgba(255,176,32,0.85)] hover:bg-citrus-300'
-                                : missed
-                                  ? 'border-2 border-citrus-400/70 bg-citrus-50 text-citrus-600 hover:bg-citrus-100 dark:bg-citrus-400/10 dark:text-citrus-300'
-                                  : 'border-2 border-forest/25 bg-surface text-forest hover:border-forest/50 hover:bg-forest-50 dark:text-mint-200 dark:hover:bg-forest-400/10',
+                              : locked
+                                ? 'cursor-not-allowed border-2 border-line bg-surface2 text-muted'
+                                : due
+                                  ? 'bg-citrus text-[#14201C] shadow-[0_10px_20px_-8px_rgba(255,176,32,0.85)] hover:bg-citrus-300'
+                                  : missed
+                                    ? 'border-2 border-citrus-400/70 bg-citrus-50 text-citrus-600 hover:bg-citrus-100 dark:bg-citrus-400/10 dark:text-citrus-300'
+                                    : 'border-2 border-forest/25 bg-surface text-forest hover:border-forest/50 hover:bg-forest-50 dark:text-mint-200 dark:hover:bg-forest-400/10',
                           )}
                         >
                           {isPending ? (

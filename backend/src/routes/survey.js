@@ -49,14 +49,11 @@ router.post(
     }
 
     // Keep the profile in sync with the answers (the report uses profile data).
-    const currentRow = get('SELECT * FROM users WHERE id = ?', userId);
-    const currentGoals = parseJson(currentRow.goals, []);
-    const nextGoals = currentGoals.length ? currentGoals : answers.goals;
     run(
       'UPDATE users SET age = ?, gender = ?, goals = ? WHERE id = ?',
       answers.age,
       answers.gender,
-      JSON.stringify(nextGoals),
+      JSON.stringify(answers.goals),
       userId,
     );
 

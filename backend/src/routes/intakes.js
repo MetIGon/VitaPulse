@@ -296,19 +296,26 @@ router.patch(
       userId,
     );
 
-    // Remove today's/future logs for slots that no longer exist in the schedule.
-    const newTimes = JSON.parse(values.times);
-    const changedTimes = JSON.stringify(existing.times) !== JSON.stringify(newTimes);
-    if (changedTimes) {
-      const futureLogs = all(
-        'SELECT id, slot_time FROM intake_logs WHERE intake_id = ? AND user_id = ? AND date >= ?',
+    // Remove today's/future logs that no longer match the updated schedule
+    // (time slots, days of week, course start or end date).
+    const updatedRow = get('SELECT * FROM intakes WHERE id = ?', existing.id);
+    const updated = serializeIntake(updatedRow);
+    const timesChanged = JSON.stringify(existing.times) !== JSON.stringify(updated.times);
+    const scheduleChanged =
+      timesChanged ||
+      JSON.stringify(existing.daysOfWeek) !== JSON.stringify(updated.daysOfWeek) ||
+      existing.startDate !== updated.startDate ||
+      existing.endDate !== updated.endDate;
+    if (scheduleChanged) {
+      const upcomingLogs = all(
+        'SELECT id, date, slot_time FROM intake_logs WHERE intake_id = ? AND user_id = ? AND date >= ?',
         existing.id,
         userId,
         today,
       );
-      for (const log of futureLogs) {
-        if (!newTimes.includes(log.slot_time)) {
-          run('DELETE FROM intake_logs WHERE id = ?', log.id);
+      for (const log of upcomingLogs) {
+        if (!getScheduledSlots(updated, log.date).includes(log.slot_time)) {
+          run('DELETE FROM intake_logs WHERE id = ? AND user_id = ?', log.id, userId);
         }
       }
     }
@@ -316,10 +323,10 @@ router.patch(
     track(userId, 'intake_updated', {
       intakeId: existing.id,
       type: values.type,
-      timesChanged: changedTimes,
+      timesChanged,
+      scheduleChanged,
     });
-    const row = get('SELECT * FROM intakes WHERE id = ?', existing.id);
-    res.json(buildIntakeDetail(userId, row, req.settingsRow));
+    res.json(buildIntakeDetail(userId, updatedRow, req.settingsRow));
   }),
 );
 
@@ -346,9 +353,13 @@ router.post(
     if (!isValidDate(date)) throw new HttpError(400, 'Укажите корректную дату отметки');
     if (!isValidTime(slotTime)) throw new HttpError(400, 'Укажите корректное время приёма');
 
-    const today = getZonedNow(req.settingsRow.timezone).date;
+    const zoned = getZonedNow(req.settingsRow.timezone);
+    const today = zoned.date;
     if (date > today) {
       throw new HttpError(400, 'Нельзя отметить приём будущей датой');
+    }
+    if (date === today && timeToMinutes(slotTime) > zoned.minutes) {
+      throw new HttpError(400, 'Время этого приёма ещё не наступило');
     }
     const scheduled = getScheduledSlots(intake, date);
     if (!scheduled.includes(slotTime)) {

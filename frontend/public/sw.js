@@ -5,6 +5,17 @@ const ASSET_CACHE = `vp-assets-${VERSION}`;
 const API_CACHE = `vp-api-${VERSION}`;
 const PDF_CACHE = `vp-pdfs-${VERSION}`;
 const ACTIVE_CACHES = [SHELL_CACHE, ASSET_CACHE, API_CACHE, PDF_CACHE];
+// User-specific caches: never shared between accounts, cleared on login/logout/401.
+const PRIVATE_CACHE_PREFIXES = ['vp-api-', 'vp-pdfs-'];
+
+async function clearPrivateCaches() {
+  const keys = await caches.keys();
+  await Promise.all(
+    keys
+      .filter((key) => PRIVATE_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix)))
+      .map((key) => caches.delete(key)),
+  );
+}
 
 const PRECACHE_URLS = [
   '/',
@@ -40,6 +51,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'CLEAR_PRIVATE_CACHES') {
+    const reply = (event.ports && event.ports[0]) || null;
+    clearPrivateCaches()
+      .then(() => reply && reply.postMessage({ ok: true }))
+      .catch(() => reply && reply.postMessage({ ok: false }));
+  }
 });
 
 function isCacheableApi(url) {
@@ -82,12 +99,15 @@ async function handleNavigation(request) {
 }
 
 async function handlePdf(request) {
-  const cache = await caches.open(PDF_CACHE);
   try {
     const response = await fetch(request);
-    if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+    if (response && response.ok) {
+      const cache = await caches.open(PDF_CACHE);
+      cache.put(request, response.clone()).catch(() => {});
+    }
     return response;
   } catch (err) {
+    const cache = await caches.open(PDF_CACHE);
     const cached = await cache.match(request);
     if (cached) return cached;
     return new Response(JSON.stringify({ error: 'PDF недоступен офлайн: откройте его один раз с подключением.' }), {
@@ -98,12 +118,15 @@ async function handlePdf(request) {
 }
 
 async function handleApi(request) {
-  const cache = await caches.open(API_CACHE);
   try {
     const response = await fetch(request);
-    if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+    if (response && response.ok) {
+      const cache = await caches.open(API_CACHE);
+      cache.put(request, response.clone()).catch(() => {});
+    }
     return response;
   } catch (err) {
+    const cache = await caches.open(API_CACHE);
     const cached = await cache.match(request);
     if (cached) {
       const headers = new Headers(cached.headers);

@@ -53,6 +53,10 @@ const DAY_BEFORE = addDays(TODAY, -2);
 const THREE_DAYS_AGO = addDays(TODAY, -3);
 const FIVE_DAYS_AGO = addDays(TODAY, -5);
 const TOMORROW = addDays(TODAY, 1);
+// Early-morning slots are always in the past for "today" marks (the app rejects marking future times of today).
+const SLOT_A1 = '00:01';
+const SLOT_A2 = '00:02';
+const SLOT_B = '00:03';
 
 /* --------------------------------- Runner ---------------------------------- */
 
@@ -468,7 +472,7 @@ async function main() {
       type: 'vitamin',
       dose: '1000 IU',
       frequency: 2,
-      times: ['08:00', '20:00'],
+      times: [SLOT_A1, SLOT_A2],
       daysOfWeek: [1, 2, 3, 4, 5, 6, 7],
       startDate: TODAY,
       endDate: null,
@@ -480,7 +484,7 @@ async function main() {
     status(res, 201, 'create intake A');
     assert.equal(res.data.ok, true);
     assert.equal(res.data.intake.name, 'Смоук D3');
-    assert.deepEqual(res.data.intake.times, ['08:00', '20:00']);
+    assert.deepEqual(res.data.intake.times, [SLOT_A1, SLOT_A2]);
     assert.equal(res.data.today.total, 2);
     assert.equal(res.data.today.taken, 0);
     assert.equal(res.data.history.length, 30);
@@ -494,7 +498,7 @@ async function main() {
       type: 'mineral',
       dose: '18 мг',
       frequency: 1,
-      times: ['12:30'],
+      times: [SLOT_B],
       daysOfWeek: [1, 2, 3, 4, 5, 6, 7],
       startDate: FIVE_DAYS_AGO,
       endDate: addDays(TODAY, 10),
@@ -536,9 +540,9 @@ async function main() {
 
   section('Marks: today, backfill, streak, undo');
 
-  await test('POST /intakes/:id/marks marks slot A 08:00 today (not backfilled)', async () => {
-    const res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TODAY, slotTime: '08:00' });
-    status(res, 201, 'mark A 08:00');
+  await test('POST /intakes/:id/marks marks slot A first time today (not backfilled)', async () => {
+    const res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TODAY, slotTime: SLOT_A1 });
+    status(res, 201, 'mark A first slot today');
     assert.equal(res.data.created, true);
     assert.equal(res.data.log.backfilled, false);
     assert.equal(res.data.log.status, 'taken');
@@ -547,18 +551,18 @@ async function main() {
   });
 
   await test('Repeated mark is idempotent (200, created: false)', async () => {
-    const res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TODAY, slotTime: '08:00' });
+    const res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TODAY, slotTime: SLOT_A1 });
     status(res, 200, 'repeat mark');
     assert.equal(res.data.created, false);
     assert.equal(res.data.log.id, state.logA08);
   });
 
   await test('Mark rejects future date and unscheduled slot', async () => {
-    let res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TOMORROW, slotTime: '08:00' });
+    let res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TOMORROW, slotTime: SLOT_A1 });
     assert.equal(res.status, 400, 'future date');
     res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TODAY, slotTime: '12:00' });
     assert.equal(res.status, 400, 'unscheduled time');
-    res = await user.post('/api/intakes/99999999/marks', { date: TODAY, slotTime: '08:00' });
+    res = await user.post('/api/intakes/99999999/marks', { date: TODAY, slotTime: SLOT_A1 });
     assert.equal(res.status, 404, 'unknown intake');
   });
 
@@ -573,15 +577,15 @@ async function main() {
     const todayEntry = res.data.history.find((h) => h.date === TODAY);
     assert.ok(todayEntry, 'today must be in history');
     assert.equal(todayEntry.slots.length, 2);
-    assert.equal(todayEntry.slots.find((s) => s.slotTime === '08:00').status, 'taken');
-    assert.equal(todayEntry.slots.find((s) => s.slotTime === '08:00').log.backfilled, false);
+    assert.equal(todayEntry.slots.find((s) => s.slotTime === SLOT_A1).status, 'taken');
+    assert.equal(todayEntry.slots.find((s) => s.slotTime === SLOT_A1).log.backfilled, false);
   });
 
   await test('Backdated marks get backfilled: true and build a streak', async () => {
-    let res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: YESTERDAY, slotTime: '12:30' });
+    let res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: YESTERDAY, slotTime: SLOT_B });
     status(res, 201, 'backfill yesterday');
     assert.equal(res.data.log.backfilled, true);
-    res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: DAY_BEFORE, slotTime: '12:30' });
+    res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: DAY_BEFORE, slotTime: SLOT_B });
     status(res, 201, 'backfill day before');
     assert.equal(res.data.log.backfilled, true);
 
@@ -619,19 +623,19 @@ async function main() {
     assert.equal(today.data.isToday, true);
     assert.equal(today.data.progress.total, 3);
     assert.equal(today.data.progress.taken, 1);
-    assert.ok(today.data.items.some((i) => i.intake.id === state.intakeA && i.slotTime === '08:00' && i.status === 'taken'));
-    assert.ok(today.data.items.some((i) => i.intake.id === state.intakeB && i.slotTime === '12:30'));
+    assert.ok(today.data.items.some((i) => i.intake.id === state.intakeA && i.slotTime === SLOT_A1 && i.status === 'taken'));
+    assert.ok(today.data.items.some((i) => i.intake.id === state.intakeB && i.slotTime === SLOT_B));
   });
 
   await test('Completing all slots today extends the streak; undo removes it', async () => {
-    let res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TODAY, slotTime: '20:00' });
-    status(res, 201, 'mark A 20:00');
+    let res = await user.post(`/api/intakes/${state.intakeA}/marks`, { date: TODAY, slotTime: SLOT_A2 });
+    status(res, 201, 'mark A second slot today');
     const detailA = await user.get(`/api/intakes/${state.intakeA}`);
     assert.equal(detailA.data.today.taken, 2);
     assert.equal(detailA.data.today.status, 'taken');
     assert.equal(detailA.data.streak, 1);
 
-    res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: TODAY, slotTime: '12:30' });
+    res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: TODAY, slotTime: SLOT_B });
     status(res, 201, 'mark B today');
     assert.equal(res.data.log.backfilled, false);
     const logId = res.data.log.id;
@@ -650,7 +654,7 @@ async function main() {
     assert.equal(detailB.data.streak, 2);
 
     // Put the mark back so no slot is left missed for today's scheduler tick.
-    res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: TODAY, slotTime: '12:30' });
+    res = await user.post(`/api/intakes/${state.intakeB}/marks`, { date: TODAY, slotTime: SLOT_B });
     status(res, 201, 're-mark B today');
     day = await user.get('/api/day');
     assert.equal(day.data.streak, 3);

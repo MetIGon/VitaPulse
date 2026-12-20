@@ -150,6 +150,14 @@ export default function IntakeDetailPage() {
     if (!data || !id) return;
     const slot = day.slots[slotIndex];
     if (!slot) return;
+    // Future slots of today cannot be marked as taken yet (the server enforces this as well).
+    if (
+      slot.status !== 'taken' &&
+      day.date === todayLocal() &&
+      slot.slotTime > (data.generatedFor?.time || '')
+    ) {
+      return;
+    }
     const key = `${day.date}|${slot.slotTime}`;
     if (pending.has(key)) return;
     setPending((prev) => new Set(prev).add(key));
@@ -220,6 +228,7 @@ export default function IntakeDetailPage() {
 
   const { intake, today, streak, course } = data;
   const today2 = todayLocal();
+  const nowTime = data.generatedFor?.time || '';
   const isMedicine = intake.type === 'medicine' || intake.byDoctor;
   const isEnded = !!intake.endDate && intake.endDate < today2;
 
@@ -522,28 +531,39 @@ export default function IntakeDetailPage() {
                         const isPending = pending.has(key);
                         const taken = slot.status === 'taken';
                         const missed = slot.status === 'missed';
+                        const locked = day.date === today2 && !taken && slot.slotTime > nowTime;
                         return (
                           <button
                             key={slot.slotTime}
                             type="button"
-                            disabled={isPending}
+                            disabled={isPending || locked}
                             onClick={() => void toggleSlot(day, index)}
                             aria-pressed={taken}
-                            aria-label={`${taken ? 'Снять отметку' : 'Отметить приём'} ${formatDateRu(day.date)} в ${slot.slotTime}`}
+                            aria-label={
+                              taken
+                                ? `Снять отметку ${formatDateRu(day.date)} в ${slot.slotTime}`
+                                : locked
+                                  ? `Приём ${formatDateRu(day.date)} в ${slot.slotTime} — время ещё не наступило`
+                                  : `Отметить приём ${formatDateRu(day.date)} в ${slot.slotTime}`
+                            }
                             title={
                               taken
                                 ? `Принято${slot.log ? ` в ${formattedTime(slot.log.takenAt)}` : ''}${slot.log?.backfilled ? ' (задним числом)' : ''} — нажмите, чтобы снять`
-                                : missed
-                                  ? 'Пропущено — нажмите, чтобы отметить задним числом'
-                                  : 'Нажмите, чтобы отметить приём'
+                                : locked
+                                  ? 'Время приёма ещё не наступило'
+                                  : missed
+                                    ? 'Пропущено — нажмите, чтобы отметить задним числом'
+                                    : 'Нажмите, чтобы отметить приём'
                             }
                             className={cn(
                               'inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3 text-[12.5px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:opacity-60',
                               taken
                                 ? 'border-transparent bg-mint-500 text-white shadow-[0_8px_16px_-10px_rgba(31,111,92,0.9)] hover:bg-mint-600'
-                                : missed
-                                  ? 'border-citrus-400/60 bg-citrus-50 text-[#8A5A00] hover:bg-citrus-100 dark:bg-citrus-400/10 dark:text-citrus-200 dark:hover:bg-citrus-400/20'
-                                  : 'border-line bg-surface text-forest hover:border-forest/40 hover:bg-forest-50 dark:text-mint-200 dark:hover:bg-forest-400/10',
+                                : locked
+                                  ? 'cursor-not-allowed border-line bg-surface2 text-muted'
+                                  : missed
+                                    ? 'border-citrus-400/60 bg-citrus-50 text-[#8A5A00] hover:bg-citrus-100 dark:bg-citrus-400/10 dark:text-citrus-200 dark:hover:bg-citrus-400/20'
+                                    : 'border-line bg-surface text-forest hover:border-forest/40 hover:bg-forest-50 dark:text-mint-200 dark:hover:bg-forest-400/10',
                             )}
                           >
                             {isPending ? (

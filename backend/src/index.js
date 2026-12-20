@@ -43,6 +43,13 @@ if (process.env.CORS_ORIGIN) {
 app.use(express.json({ limit: '3mb' }));
 app.use(cookieParser());
 
+/* ----------------------------- API guards --------------------------------- */
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
+
 /* ------------------------------ Healthcheck ------------------------------ */
 app.get('/api/health', (_req, res) => {
   let dbOk = false;
@@ -61,11 +68,6 @@ app.get('/api/health', (_req, res) => {
 });
 
 /* --------------------------------- API --------------------------------- */
-app.use('/api', (req, res, next) => {
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  next();
-});
 app.use('/api', attachUser);
 
 app.use('/api/auth', authRouter);

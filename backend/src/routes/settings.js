@@ -58,6 +58,9 @@ router.patch(
         if (!isValidTime(quietStart) || !isValidTime(quietEnd)) {
           throw new HttpError(400, 'Укажите начало и окончание тихих часов в формате ЧЧ:ММ');
         }
+        if (quietStart === quietEnd) {
+          throw new HttpError(400, 'Начало и окончание тихих часов не должны совпадать');
+        }
         updates.push('quiet_start = ?', 'quiet_end = ?');
         params.push(quietStart, quietEnd);
         changed.push('quiet');
