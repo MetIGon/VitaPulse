@@ -47,12 +47,12 @@ export default function Logo({ variant = 'dark', compact = false, className }: L
       <LogoMark />
       <span
         className={cn(
-          'font-display text-[21px] font-extrabold leading-none tracking-tight',
+          'font-display text-[21px] font-semibold leading-none tracking-tight',
           variant === 'light' ? 'text-white' : 'text-ink',
           compact && 'sr-only',
         )}
       >
-        Vita<span className={variant === 'light' ? 'text-[#7FE3CF]' : 'text-mint-600'}>Pulse</span>
+        Vita<span className={variant === 'light' ? 'text-white' : 'text-mint-600'}>Pulse</span>
       </span>
     </span>
   );

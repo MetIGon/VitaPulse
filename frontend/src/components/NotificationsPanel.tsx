@@ -97,7 +97,7 @@ export default function NotificationsPanel({
         aria-label="Закрыть уведомления"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-[#0A1310]/55 backdrop-blur-[2px] animate-fade-in"
+        className="absolute inset-0 cursor-default bg-ink-fixed/60 backdrop-blur-[2px] animate-fade-in"
       />
       <aside
         ref={panelRef}
@@ -112,7 +112,7 @@ export default function NotificationsPanel({
             <Bell className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-lg font-bold leading-tight">Уведомления</h2>
+            <h2 className="card-title">Уведомления</h2>
             <p className="text-xs text-muted">
               {unread > 0 ? `${unread} ${unread === 1 ? 'непрочитанное' : unread < 5 ? 'непрочитанных' : 'непрочитанных'}` : 'Все прочитаны'}
             </p>
@@ -149,7 +149,7 @@ export default function NotificationsPanel({
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface2 text-muted">
                 <Bell className="h-7 w-7" strokeWidth={1.7} />
               </span>
-              <h3 className="mt-4 font-display text-base font-bold">Пока тихо</h3>
+              <h3 className="card-title mt-4">Пока тихо</h3>
               <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted">
                 Здесь появятся напоминания о приёмах, сообщения о пропусках, готовый отчёт по опросу и новости об анализах.
               </p>

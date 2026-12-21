@@ -9,9 +9,9 @@ export default function NotFoundPage() {
   return (
     <div className="mesh-light flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-10 text-center text-ink">
       <Logo />
-      <p className="mt-8 font-display text-[64px] font-extrabold leading-none tracking-tight text-forest dark:text-mint-300">404</p>
-      <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight">Такой страницы нет</h1>
-      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+      <p className="mt-8 font-display text-[64px] font-bold leading-none tracking-tight text-forest dark:text-mint-300">404</p>
+      <h1 className="type-h1 mt-3">Такой страницы нет</h1>
+      <p className="type-body-l mt-2 max-w-sm text-muted">
         Возможно, ссылка устарела или в адресе опечатка. Вернитесь на главную — там всё под рукой.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2">

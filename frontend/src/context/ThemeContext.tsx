@@ -13,7 +13,7 @@ function applyTheme(theme: Theme) {
   const root = document.documentElement;
   root.classList.toggle('dark', theme === 'dark');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A1310' : '#1F6F5C');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#14201C' : '#1F6F5C');
 }
 
 function readInitialTheme(): Theme {

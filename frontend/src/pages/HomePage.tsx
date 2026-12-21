@@ -217,7 +217,7 @@ export default function HomePage() {
                 >
                   {chip.weekday}
                 </span>
-                <span className="font-display text-[19px] font-extrabold leading-none">{chip.day}</span>
+                <span className="font-display text-[19px] font-bold leading-none">{chip.day}</span>
                 {isCurrent && (
                   <span
                     className={cn('mt-1 h-1.5 w-1.5 rounded-full', active ? 'bg-mint-300' : 'bg-mint-500')}
@@ -309,7 +309,7 @@ export default function HomePage() {
           {/* Left column: summary + intake list */}
           <div className="min-w-0 space-y-4 sm:space-y-5">
             {error && (
-              <div className="rounded-2xl border border-citrus-400/40 bg-citrus-50 px-4 py-3 text-sm font-medium text-[#7A4E00] dark:bg-citrus-400/10 dark:text-citrus-200">
+              <div className="rounded-2xl border border-citrus-400/40 bg-citrus-50 px-4 py-3 text-sm font-medium text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200">
                 {error}
               </div>
             )}
@@ -327,7 +327,7 @@ export default function HomePage() {
                   ariaLabel={`Выполнено ${percent}%: принято ${takenCount} из ${totalCount}`}
                   className="mx-auto sm:mx-0"
                 >
-                  <span className="font-display text-[26px] font-extrabold leading-none text-ink">
+                  <span className="font-display text-[28px] font-bold leading-none tracking-tight text-ink">
                     {takenCount}
                     <span className="text-lg font-bold text-muted">/{totalCount}</span>
                   </span>
@@ -338,10 +338,10 @@ export default function HomePage() {
 
                 <div className="min-w-0 flex-1 text-center sm:text-left">
                   <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                    <h2 className="font-display text-lg font-bold tracking-tight text-ink sm:text-xl">
+                    <h2 className="card-title">
                       {isToday ? 'Прогресс дня' : `Итог: ${formatDateShort(selectedDate)}`}
                     </h2>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-citrus-400/45 bg-citrus-50 px-2.5 py-1 text-xs font-bold text-[#8A5A00] dark:bg-citrus-400/10 dark:text-citrus-200">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-citrus-400/45 bg-citrus-50 px-2.5 py-1 text-xs font-bold text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200">
                       <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                       {streak > 0
                         ? `${streak} ${pluralWord(streak, 'день', 'дня', 'дней')} подряд`
@@ -355,7 +355,7 @@ export default function HomePage() {
                   {(dueCount > 0 || missedCount > 0) && (
                     <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                       {dueCount > 0 && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-citrus px-3 py-1.5 text-xs font-bold text-[#14201C]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-citrus px-3 py-1.5 text-xs font-bold text-ink-fixed">
                           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                           Пора принять: {dueCount}
                         </span>
@@ -462,9 +462,9 @@ export default function HomePage() {
                               taken
                                 ? 'font-semibold text-forest-700 dark:text-mint-200'
                                 : missed
-                                  ? 'font-semibold text-[#8A5A00] dark:text-citrus-200'
+                                  ? 'font-semibold text-citrus-700 dark:text-citrus-200'
                                   : due
-                                    ? 'font-bold text-[#8A5A00] dark:text-citrus-200'
+                                    ? 'font-bold text-citrus-700 dark:text-citrus-200'
                                     : 'text-muted',
                             )}
                           >
@@ -475,7 +475,7 @@ export default function HomePage() {
                                   {item.takenAt ? ` в ${timeOf(item.takenAt)}` : ''}
                                 </span>
                                 {item.backfilled && (
-                                  <span className="inline-flex items-center rounded-full bg-citrus-100 px-2 py-0.5 text-[10.5px] font-bold text-[#7A4E00] dark:bg-citrus-400/20 dark:text-citrus-200">
+                                  <span className="inline-flex items-center rounded-full bg-citrus-100 px-2 py-0.5 text-[10.5px] font-bold text-citrus-700 dark:bg-citrus-400/20 dark:text-citrus-200">
                                     задним числом
                                   </span>
                                 )}
@@ -511,7 +511,7 @@ export default function HomePage() {
                               : locked
                                 ? 'cursor-not-allowed border-2 border-line bg-surface2 text-muted'
                                 : due
-                                  ? 'bg-citrus text-[#14201C] shadow-[0_10px_20px_-8px_rgba(255,176,32,0.85)] hover:bg-citrus-300'
+                                  ? 'bg-citrus text-ink-fixed shadow-[0_10px_20px_-8px_rgba(255,176,32,0.85)] hover:bg-citrus-300'
                                   : missed
                                     ? 'border-2 border-citrus-400/70 bg-citrus-50 text-citrus-600 hover:bg-citrus-100 dark:bg-citrus-400/10 dark:text-citrus-300'
                                     : 'border-2 border-forest/25 bg-surface text-forest hover:border-forest/50 hover:bg-forest-50 dark:text-mint-200 dark:hover:bg-forest-400/10',
@@ -540,7 +540,7 @@ export default function HomePage() {
                     <BellRing className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h2 className="font-display text-base font-bold text-ink sm:text-lg">Ближайшие напоминания</h2>
+                    <h2 className="card-title">Ближайшие напоминания</h2>
                     <p className="text-xs text-muted">Что дальше по расписанию</p>
                   </div>
                 </div>
@@ -560,7 +560,7 @@ export default function HomePage() {
                           </p>
                         </div>
                         {up.due && (
-                          <span className="shrink-0 rounded-full bg-citrus px-2.5 py-1 text-[11px] font-bold text-[#14201C]">Пора</span>
+                          <span className="shrink-0 rounded-full bg-citrus px-2.5 py-1 text-[11px] font-bold text-ink-fixed">Пора</span>
                         )}
                       </li>
                     ))}

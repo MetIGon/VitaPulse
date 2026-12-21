@@ -66,7 +66,7 @@ const TABS: { value: AdminTab; label: string; icon: LucideIcon }[] = [
 const TONE_BUBBLES: Record<Tone, string> = {
   mint: 'bg-mint-50 text-forest dark:bg-mint-400/15 dark:text-mint-200',
   forest: 'bg-forest-50 text-forest dark:bg-forest-400/20 dark:text-mint-200',
-  citrus: 'bg-citrus-50 text-[#8A5A00] dark:bg-citrus-400/10 dark:text-citrus-300',
+  citrus: 'bg-citrus-50 text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-300',
 };
 
 const numberFormatter = new Intl.NumberFormat('ru-RU');
@@ -84,14 +84,14 @@ function pluralEvents(n: number): string {
 }
 
 const ERROR_BANNER_CLASSES =
-  'rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]';
-const FIELD_ERROR_CLASSES = 'mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]';
+  'rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300';
+const FIELD_ERROR_CLASSES = 'mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300';
 
 function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3.5 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493] sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col items-start gap-3 rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3.5 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300 sm:flex-row sm:items-center sm:justify-between"
     >
       <span className="flex items-start gap-2">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -133,7 +133,7 @@ function CardHeader({
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <h2 className="font-display text-base font-bold tracking-tight text-ink sm:text-lg">{title}</h2>
+        <h2 className="card-title">{title}</h2>
         {subtitle && <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{subtitle}</p>}
       </div>
     </div>
@@ -163,7 +163,7 @@ function KpiCard({
         </span>
         <p className="min-w-0 text-[11.5px] font-semibold leading-tight text-muted sm:text-xs">{label}</p>
       </div>
-      <p className="mt-2.5 font-display text-[26px] font-extrabold leading-none tracking-tight text-ink tabular-nums sm:text-[28px]">
+      <p className="mt-2.5 font-display text-[28px] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[32px]">
         {formatNumber(value)}
       </p>
       {hint && <p className="mt-1.5 text-[11px] leading-snug text-muted">{hint}</p>}
@@ -182,7 +182,7 @@ const EXPORT_TYPES: { type: string; label: string; hint: string; icon: LucideIco
 function eventDot(eventName: string): string {
   if (eventName === 'register' || eventName === 'login') return 'bg-forest dark:bg-mint-300';
   if (eventName.includes('missed')) return 'bg-citrus-400';
-  if (eventName.includes('deleted') || eventName.includes('unsubscribed')) return 'bg-[#C46A55]';
+  if (eventName.includes('deleted') || eventName.includes('unsubscribed')) return 'bg-sage dark:bg-forest-400';
   if (
     eventName.includes('taken') ||
     eventName.includes('completed') ||
@@ -357,7 +357,7 @@ function AnalyticsTab() {
                         <span className="min-w-0 truncate text-sm font-semibold text-ink">{step.label}</span>
                       </div>
                       <span className="shrink-0 whitespace-nowrap">
-                        <span className="font-display text-base font-extrabold tabular-nums text-ink">
+                        <span className="font-display text-base font-bold tabular-nums text-ink">
                           {formatNumber(step.users)}
                         </span>
                         <span className="ml-1 text-[11px] text-muted">чел.</span>
@@ -404,7 +404,7 @@ function AnalyticsTab() {
                     </span>
                     <span className="min-w-0 truncate text-[13px] font-semibold text-ink">{row.title}</span>
                   </div>
-                  <span className="shrink-0 font-display text-lg font-extrabold tabular-nums leading-none text-ink">
+                  <span className="shrink-0 font-display text-lg font-bold tabular-nums leading-none text-ink">
                     {row.percent}%
                   </span>
                 </div>
@@ -610,7 +610,7 @@ function UserCard({
           <img src={user.avatar} alt="" className="h-11 w-11 shrink-0 rounded-2xl object-cover" />
         ) : (
           <span
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-extrabold text-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-sm font-bold text-white"
             style={{ backgroundColor: avatarColor(user.contact) }}
             aria-hidden="true"
           >
@@ -634,7 +634,7 @@ function UserCard({
               </span>
             )}
             {user.isBlocked && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-citrus-400/50 bg-citrus-50 px-2 py-0.5 text-[10.5px] font-bold text-[#8A5A00] dark:border-citrus-400/30 dark:bg-citrus-400/10 dark:text-citrus-200">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-citrus-400/50 bg-citrus-50 px-2 py-0.5 text-[10.5px] font-bold text-citrus-700 dark:border-citrus-400/30 dark:bg-citrus-400/10 dark:text-citrus-200">
                 <Ban className="h-3 w-3" aria-hidden="true" />
                 Заблокирован
               </span>
@@ -652,7 +652,7 @@ function UserCard({
         {stats.map((stat) => (
           <div key={stat.label} className="flex min-w-0 flex-col-reverse">
             <dt className="truncate text-[10.5px] font-medium text-muted">{stat.label}</dt>
-            <dd className="font-display text-base font-extrabold leading-tight text-ink tabular-nums">
+            <dd className="font-display text-base font-bold leading-tight text-ink tabular-nums">
               {formatNumber(stat.value)}
             </dd>
           </div>
@@ -798,7 +798,7 @@ function CreateUserModal({
 
         <div>
           <label htmlFor="new-user-contact" className="label">
-            E-mail или телефон <span className="text-[#B0503B]">*</span>
+            E-mail или телефон <span className="text-citrus-700">*</span>
           </label>
           <input
             id="new-user-contact"
@@ -852,7 +852,7 @@ function CreateUserModal({
         <div>
           <div className="flex items-center justify-between gap-2">
             <label htmlFor="new-user-password" className="label !mb-0">
-              Пароль <span className="text-[#B0503B]">*</span>
+              Пароль <span className="text-citrus-700">*</span>
             </label>
             <button
               type="button"
@@ -1216,7 +1216,7 @@ const CATALOG_TYPE_STYLES: Record<CatalogType, { icon: LucideIcon; bubble: strin
   vitamin: {
     icon: Sun,
     bubble: 'bg-citrus-50 text-citrus-600 dark:bg-citrus-400/15 dark:text-citrus-300',
-    chip: 'border-citrus-400/40 bg-citrus-50 text-[#8A5A00] dark:border-citrus-400/30 dark:bg-citrus-400/10 dark:text-citrus-200',
+    chip: 'border-citrus-400/40 bg-citrus-50 text-citrus-700 dark:border-citrus-400/30 dark:bg-citrus-400/10 dark:text-citrus-200',
   },
   mineral: {
     icon: Leaf,
@@ -1279,7 +1279,7 @@ function CatalogRow({
           onClick={onDelete}
           aria-label={`Удалить категорию «${item.name}»`}
           title="Удалить"
-          className="icon-btn !h-9 !w-9 !rounded-xl text-muted hover:!text-[#9A4433] dark:hover:!text-[#F0A493]"
+          className="icon-btn !h-9 !w-9 !rounded-xl text-muted hover:!text-citrus-700 dark:hover:!text-citrus-300"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -1390,7 +1390,7 @@ function CatalogFormModal({
 
         <div>
           <label htmlFor="catalog-name" className="label">
-            Название <span className="text-[#B0503B]">*</span>
+            Название <span className="text-citrus-700">*</span>
           </label>
           <input
             id="catalog-name"

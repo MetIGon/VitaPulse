@@ -38,7 +38,7 @@ export function hashCode(value: string): number {
 
 /** Returns a readable hex color for avatars from the brand palette. */
 export function avatarColor(seed: string): string {
-  const palette = ['#1F6F5C', '#2C816B', '#5B7C99', '#B08968', '#168B72', '#C77A05'];
+  const palette = ['#1F6F5C', '#2C816B', '#168B72', '#18594A', '#4A9B84', '#7A4E00'];
   return palette[hashCode(seed) % palette.length];
 }
 

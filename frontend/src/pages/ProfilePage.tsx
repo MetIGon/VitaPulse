@@ -235,7 +235,7 @@ export default function ProfilePage() {
               <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-mint-200/90">Личный кабинет</p>
-                  <p className="mt-1 truncate font-display text-xl font-extrabold leading-tight">{displayName}</p>
+                  <p className="mt-1 truncate font-display text-xl font-bold leading-tight">{displayName}</p>
                 </div>
                 {user.role === 'admin' && (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold ring-1 ring-white/15">
@@ -257,7 +257,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <span
-                      className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-surface font-display text-3xl font-extrabold text-white shadow-card"
+                      className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-surface font-display text-3xl font-bold text-white shadow-card"
                       style={{ backgroundColor: avatarColor(user.contact) }}
                       aria-hidden="true"
                     >
@@ -295,7 +295,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={() => void handleAvatarRemove()}
                       disabled={avatarSaving}
-                      className="btn btn-ghost btn-sm !min-h-[38px] !px-2.5 !text-muted hover:!text-[#9A4433] dark:hover:!text-[#F0A493]"
+                      className="btn btn-ghost btn-sm !min-h-[38px] !px-2.5 !text-muted hover:!text-citrus-700 dark:hover:!text-citrus-300"
                       aria-label="Удалить фото профиля"
                       title="Удалить фото"
                     >
@@ -306,7 +306,7 @@ export default function ProfilePage() {
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted">PNG, JPG или WebP до 1,5 МБ. Фото видно только вам и администратору сервиса.</p>
               {avatarError && (
-                <p role="alert" className="mt-2 rounded-xl bg-[#C46A55]/10 px-3 py-2 text-xs font-medium text-[#9A4433] dark:text-[#F0A493]">
+                <p role="alert" className="mt-2 rounded-xl bg-citrus-400/10 px-3 py-2 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                   {avatarError}
                 </p>
               )}
@@ -338,7 +338,7 @@ export default function ProfilePage() {
                 <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-base font-bold text-ink">Отчёт по опросу</h2>
+                <h2 className="card-title">Отчёт по опросу</h2>
                 {surveyLoading ? (
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" /> Загружаем…
@@ -401,7 +401,7 @@ export default function ProfilePage() {
               {profileErrors.form && (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]"
+                  className="rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300"
                 >
                   {profileErrors.form}
                 </div>
@@ -426,7 +426,7 @@ export default function ProfilePage() {
                     className={cn('input', profileErrors.name && 'input-error')}
                   />
                   {profileErrors.name && (
-                    <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                       {profileErrors.name}
                     </p>
                   )}
@@ -449,7 +449,7 @@ export default function ProfilePage() {
                     className={cn('input', profileErrors.contact && 'input-error')}
                   />
                   {profileErrors.contact && (
-                    <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                       {profileErrors.contact}
                     </p>
                   )}
@@ -503,7 +503,7 @@ export default function ProfilePage() {
                     className={cn('input', profileErrors.age && 'input-error')}
                   />
                   {profileErrors.age && (
-                    <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                       {profileErrors.age}
                     </p>
                   )}
@@ -580,7 +580,7 @@ export default function ProfilePage() {
               {passwordErrors.form && (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]"
+                  className="rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300"
                 >
                   {passwordErrors.form}
                 </div>
@@ -602,7 +602,7 @@ export default function ProfilePage() {
                   className={cn('input', passwordErrors.current && 'input-error')}
                 />
                 {passwordErrors.current && (
-                  <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                  <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                     {passwordErrors.current}
                   </p>
                 )}
@@ -625,7 +625,7 @@ export default function ProfilePage() {
                     className={cn('input', passwordErrors.next && 'input-error')}
                   />
                   {passwordErrors.next && (
-                    <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                       {passwordErrors.next}
                     </p>
                   )}
@@ -646,7 +646,7 @@ export default function ProfilePage() {
                     className={cn('input', passwordErrors.confirm && 'input-error')}
                   />
                   {passwordErrors.confirm && (
-                    <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                    <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                       {passwordErrors.confirm}
                     </p>
                   )}

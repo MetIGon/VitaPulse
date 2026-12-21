@@ -179,7 +179,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
 
   const errorText = (message?: string) =>
     message ? (
-      <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+      <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
         {message}
       </p>
     ) : null;
@@ -189,7 +189,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
       {formError && (
         <div
           role="alert"
-          className="rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium text-[#9A4433] dark:text-[#F0A493]"
+          className="rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium text-citrus-700 dark:text-citrus-300"
         >
           {formError}
         </div>
@@ -198,7 +198,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
       {/* Name */}
       <div>
         <label htmlFor="intake-name" className="label">
-          Название <span className="text-[#B0503B]">*</span>
+          Название <span className="text-citrus-700">*</span>
         </label>
         <input
           id="intake-name"
@@ -241,7 +241,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
       {/* Type */}
       <fieldset>
         <legend className="label">
-          Тип <span className="text-[#B0503B]">*</span>
+          Тип <span className="text-citrus-700">*</span>
         </legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {INTAKE_TYPES.map((option) => {
@@ -270,7 +270,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
       </fieldset>
 
       {showDoctorNote && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-[#5B7C99]/30 bg-[#5B7C99]/[0.08] px-4 py-3 text-[13px] leading-relaxed text-[#3D5A73] dark:text-[#C2D5E4]">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-sage/30 dark:border-sage/20 dark:bg-sage/10 px-4 py-3 text-[13px] leading-relaxed text-ink/75 dark:dark:text-cloud/80">
           <Stethoscope className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             Дозу и схему приёма определяет только врач. VitaPulse помогает не забывать о приёме и не подбирает лечение.
@@ -281,7 +281,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
       {/* Dose */}
       <div>
         <label htmlFor="intake-dose" className="label">
-          Доза <span className="text-[#B0503B]">*</span>
+          Доза <span className="text-citrus-700">*</span>
         </label>
         <input
           id="intake-dose"
@@ -330,7 +330,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
       {/* Times */}
       <fieldset>
         <legend className="label">
-          Время приёма <span className="text-[#B0503B]">*</span>
+          Время приёма <span className="text-citrus-700">*</span>
         </legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {times.map((value, index) => (
@@ -360,7 +360,7 @@ export default function IntakeForm({ initial, onSubmit, onCancel, submitLabel }:
       {/* Days of week */}
       <fieldset>
         <legend className="label">
-          Дни недели <span className="text-[#B0503B]">*</span>
+          Дни недели <span className="text-citrus-700">*</span>
         </legend>
         <div className="grid grid-cols-7 gap-1.5">
           {DAYS_SHORT.map((label, index) => {

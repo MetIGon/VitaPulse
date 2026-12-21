@@ -145,12 +145,12 @@ export default function AuthPage() {
   return (
     <div className="flex min-h-screen flex-col bg-bg lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       {/* Brand panel */}
-      <aside className="relative isolate overflow-hidden bg-gradient-to-br from-forest-600 via-forest-700 to-forest-900 px-5 pb-8 pt-6 text-white sm:px-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-10">
+      <aside className="relative isolate overflow-hidden bg-forest px-5 pb-8 pt-6 text-white sm:px-8 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-10">
         <div
           className="pointer-events-none absolute inset-0 -z-10"
           style={{
             background:
-              'radial-gradient(520px 360px at 90% 0%, rgba(52,199,166,0.32), transparent 70%), radial-gradient(460px 320px at 0% 100%, rgba(255,176,32,0.16), transparent 70%)',
+              'radial-gradient(520px 360px at 90% 0%, rgba(52,199,166,0.16), transparent 70%), radial-gradient(460px 320px at 0% 100%, rgba(255,176,32,0.07), transparent 70%)',
           }}
           aria-hidden="true"
         />
@@ -163,7 +163,7 @@ export default function AuthPage() {
           <path
             d="M0 70 H150 L175 40 L205 100 L235 22 L262 78 L285 58 H360 L385 44 L410 84 L435 36 L460 66 H600"
             fill="none"
-            stroke="#7FE3CF"
+            stroke="#9FEBDC"
             strokeWidth="5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -172,10 +172,10 @@ export default function AuthPage() {
 
         <div>
           <Logo variant="light" className="[&>svg]:h-11 [&>svg]:w-11 [&>span]:text-2xl" />
-          <p className="mt-5 max-w-md font-display text-[22px] font-extrabold leading-snug tracking-tight sm:text-[28px] lg:mt-12 lg:text-[34px]">
+          <p className="mt-5 max-w-md font-display text-[22px] font-bold leading-snug tracking-tight sm:text-[28px] lg:mt-12 lg:text-[34px] lg:leading-[42px]">
             Забота о себе — спокойно, без давления и лишних слов
           </p>
-          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-white/75 sm:text-[15px]">
+          <p className="type-body-l mt-2.5 max-w-md text-white/75">
             VitaPulse помогает не забывать о витаминах и назначениях врача, замечать самочувствие и держать анализы в одном месте.
           </p>
         </div>
@@ -205,13 +205,13 @@ export default function AuthPage() {
         <div className="w-full max-w-[430px] animate-fade-up">
           <div className="card p-5 sm:p-7">
             <div className="mb-5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-mint-600 dark:text-mint-300">
+              <p className="type-caption uppercase tracking-[0.14em] text-mint-600 dark:text-mint-300">
                 {mode === 'login' ? 'Рады видеть снова' : 'Начнём с простого'}
               </p>
-              <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink">
+              <h1 className="type-h1 mt-1">
                 {mode === 'login' ? 'Вход в VitaPulse' : 'Создайте аккаунт'}
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              <p className="type-body-m mt-2 text-muted">
                 {mode === 'login'
                   ? 'Войдите по e-mail или телефону — сессия сохранится на 30 дней.'
                   : 'Достаточно e-mail или телефона и пароля. Это займёт меньше минуты.'}
@@ -245,7 +245,7 @@ export default function AuthPage() {
             {errors.form && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2.5 rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-3.5 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]"
+                className="mb-4 flex items-start gap-2.5 rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-3.5 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300"
               >
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{errors.form}</span>
@@ -282,7 +282,7 @@ export default function AuthPage() {
                   />
                 </div>
                 {errors.contact && (
-                  <p id="auth-contact-error" role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                  <p id="auth-contact-error" role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                     {errors.contact}
                   </p>
                 )}
@@ -327,7 +327,7 @@ export default function AuthPage() {
                   </button>
                 </div>
                 {errors.password && (
-                  <p id="auth-password-error" role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                  <p id="auth-password-error" role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                     {errors.password}
                   </p>
                 )}
@@ -370,14 +370,14 @@ export default function AuthPage() {
                     </button>
                   </div>
                   {errors.confirm && (
-                    <p id="auth-confirm-error" role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                    <p id="auth-confirm-error" role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                       {errors.confirm}
                     </p>
                   )}
                 </div>
               )}
 
-              <button type="submit" disabled={submitting} className="btn btn-primary btn-lg w-full">
+              <button type="submit" disabled={submitting} className="btn btn-cta btn-lg w-full">
                 {submitting && <Loader2 className="h-5 w-5 animate-spin" />}
                 {mode === 'login' ? 'Войти' : 'Создать аккаунт'}
               </button>

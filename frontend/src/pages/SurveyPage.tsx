@@ -209,7 +209,7 @@ export default function SurveyPage() {
           subtitle="6 простых вопросов о ваших целях и образе жизни. На выходе — базовый отчёт-подсказка: темы, которые стоит обсудить с врачом. Без диагнозов, назначений и дозировок."
         />
         {loadError && (
-          <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-citrus-400/40 bg-citrus-50 px-4 py-3 text-sm text-[#7A4E00] dark:bg-citrus-400/10 dark:text-citrus-200 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-citrus-400/40 bg-citrus-50 px-4 py-3 text-sm text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200 sm:flex-row sm:items-center sm:justify-between">
             <span>{loadError}</span>
             <button type="button" onClick={() => void loadSurvey()} className="btn btn-outline btn-sm shrink-0">
               Повторить
@@ -223,7 +223,7 @@ export default function SurveyPage() {
                 <ClipboardCheck className="h-7 w-7" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Что вас ждёт</h2>
+                <h2 className="type-h2">Что вас ждёт</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted">
                   Опрос занимает около минуты. Ответы сохраняются в профиле вместе с отчётом, а данные профиля автоматически подставляются в отчёт.
                 </p>
@@ -276,8 +276,8 @@ export default function SurveyPage() {
       <div className="mx-auto max-w-3xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-mint-600 dark:text-mint-300">Опрос о самочувствии</p>
-            <h1 className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">
+            <p className="type-caption uppercase tracking-[0.14em] text-mint-600 dark:text-mint-300">Опрос о самочувствии</p>
+            <h1 className="type-h1 mt-0.5">
               Вопрос {step + 1} из {TOTAL_STEPS}
             </h1>
           </div>
@@ -301,7 +301,7 @@ export default function SurveyPage() {
           {/* Q1: Goals */}
           {step === 0 && (
             <div className="animate-fade-up">
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Что для вас важно сейчас?</h2>
+              <h2 className="type-h2">Что для вас важно сейчас?</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">Можно выбрать несколько целей. Это не назначение — лишь ориентир для тем отчёта.</p>
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="group" aria-label="Цели">
                 {GOAL_OPTIONS.map((goal) => {
@@ -342,7 +342,7 @@ export default function SurveyPage() {
           {/* Q2: Age */}
           {step === 1 && (
             <div className="animate-fade-up">
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Сколько вам лет?</h2>
+              <h2 className="type-h2">Сколько вам лет?</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Возраст помогает сделать подсказки уместнее. Число подставится в отчёт и обновится в профиле.
               </p>
@@ -363,7 +363,7 @@ export default function SurveyPage() {
                   }}
                   placeholder="Например, 34"
                   autoFocus
-                  className={cn('input text-center font-display text-2xl font-extrabold', stepError && 'input-error')}
+                  className={cn('input text-center font-display text-2xl font-bold', stepError && 'input-error')}
                 />
                 <p className="mt-2 text-center text-xs leading-relaxed text-muted">От 1 до 120 лет. Эти данные видите только вы и администратор сервиса.</p>
               </div>
@@ -373,7 +373,7 @@ export default function SurveyPage() {
           {/* Q3: Gender */}
           {step === 2 && (
             <div className="animate-fade-up">
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Ваш пол</h2>
+              <h2 className="type-h2">Ваш пол</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">Некоторые темы здоровья зависят от пола и возрастных особенностей. Можно не указывать.</p>
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3" role="group" aria-label="Пол">
                 {(['female', 'male', 'unspecified'] as Gender[]).map((value) => {
@@ -406,7 +406,7 @@ export default function SurveyPage() {
           {/* Q4: Lifestyle */}
           {step === 3 && (
             <div className="animate-fade-up">
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Какой образ жизни вам ближе?</h2>
+              <h2 className="type-h2">Какой образ жизни вам ближе?</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">Выберите один вариант — тот, что больше похож на вашу обычную неделю.</p>
               <div className="mt-5 grid grid-cols-1 gap-2.5" role="group" aria-label="Образ жизни">
                 {LIFESTYLE_OPTIONS.map((option) => {
@@ -450,7 +450,7 @@ export default function SurveyPage() {
           {/* Q5: Restrictions */}
           {step === 4 && (
             <div className="animate-fade-up">
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Есть ли ограничения или особенности?</h2>
+              <h2 className="type-h2">Есть ли ограничения или особенности?</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Отметьте всё подходящее. Это важно, чтобы отчёт напомнил о темах, которые стоит обсудить с врачом в первую очередь.
               </p>
@@ -508,7 +508,7 @@ export default function SurveyPage() {
           {/* Q6: Current intakes */}
           {step === 5 && (
             <div className="animate-fade-up">
-              <h2 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Что вы принимаете сейчас?</h2>
+              <h2 className="type-h2">Что вы принимаете сейчас?</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Витамины, минералы, добавки и лекарства по назначению. Можно выбрать несколько вариантов.
               </p>
@@ -566,7 +566,7 @@ export default function SurveyPage() {
           {(stepError || submitError) && (
             <div
               role="alert"
-              className="mt-5 flex items-start gap-2.5 rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]"
+              className="mt-5 flex items-start gap-2.5 rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300"
             >
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{stepError || submitError}</span>
@@ -635,7 +635,7 @@ export default function SurveyPage() {
                 <UserRound className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="font-display text-base font-bold text-ink sm:text-lg">Данные из профиля</h2>
+                <h2 className="card-title">Данные из профиля</h2>
                 <p className="text-xs text-muted">Подставлены в отчёт автоматически</p>
               </div>
             </div>
@@ -681,7 +681,7 @@ export default function SurveyPage() {
                 <ListChecks className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="font-display text-base font-bold text-ink sm:text-lg">Ваши ответы</h2>
+                <h2 className="card-title">Ваши ответы</h2>
                 <p className="text-xs text-muted">Краткая сводка по 6 вопросам</p>
               </div>
             </div>
@@ -745,7 +745,7 @@ export default function SurveyPage() {
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold leading-none',
                           important
-                            ? 'border-citrus-400/50 bg-citrus-50 text-[#8A5A00] dark:bg-citrus-400/10 dark:text-citrus-200'
+                            ? 'border-citrus-400/50 bg-citrus-50 text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200'
                             : 'border-mint-400/40 bg-mint-50 text-forest-700 dark:bg-mint-400/10 dark:text-mint-200',
                         )}
                       >
@@ -756,7 +756,7 @@ export default function SurveyPage() {
                         {String(index + 1).padStart(2, '0')}
                       </span>
                     </div>
-                    <h3 className="mt-3 font-display text-[16.5px] font-bold leading-snug tracking-tight text-ink sm:text-[18px]">
+                    <h3 className="card-title mt-3">
                       {item.title}
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted sm:text-[14.5px]">{item.text}</p>

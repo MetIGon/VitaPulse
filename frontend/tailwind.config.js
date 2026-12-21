@@ -43,12 +43,23 @@ export default {
           400: '#FFB020',
           500: '#E8950A',
           600: '#C77A05',
+          700: '#7A4E00',
+          800: '#5C3A00',
         },
         sage: '#C7DAD2',
+        cloud: '#F6F9F8',
+        // Fixed Ink for Citrus surfaces and overlays (must not flip in dark theme).
+        'ink-fixed': '#14201C',
       },
       fontFamily: {
         sans: ['"Inter Variable"', 'Inter', '"Segoe UI"', 'system-ui', 'sans-serif'],
         display: ['"Manrope Variable"', 'Manrope', '"Segoe UI"', 'system-ui', 'sans-serif'],
+      },
+      // Brandbook type scale: Body M 14/22, Body L 17/27, Caption 11/16.
+      fontSize: {
+        xs: ['11px', { lineHeight: '16px' }],
+        sm: ['14px', { lineHeight: '22px' }],
+        base: ['17px', { lineHeight: '27px' }],
       },
       boxShadow: {
         card: '0 1px 2px rgba(20,32,28,0.04), 0 10px 30px -18px rgba(31,111,92,0.28)',

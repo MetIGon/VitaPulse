@@ -119,7 +119,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
         {errors.form && (
           <div
             role="alert"
-            className="rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]"
+            className="rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300"
           >
             {errors.form}
           </div>
@@ -128,7 +128,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
         {/* File picker */}
         <div>
           <span className="label">
-            PDF-файл <span className="text-[#B0503B]">*</span>
+            PDF-файл <span className="text-citrus-700">*</span>
           </span>
           <div
             onDragOver={(e) => {
@@ -142,7 +142,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
               dragging
                 ? 'border-forest bg-forest-50/70 dark:bg-forest-400/10'
                 : errors.file
-                  ? 'border-[#C46A55]/60 bg-[#C46A55]/[0.04]'
+                  ? 'border-citrus-500/60 bg-citrus-400/[0.06]'
                   : 'border-line bg-surface2/40 hover:border-forest/40 hover:bg-surface2/70',
             )}
           >
@@ -198,7 +198,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
             />
           </div>
           {errors.file && (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
               {errors.file}
             </p>
           )}
@@ -206,7 +206,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
 
         <div>
           <label htmlFor="analysis-title" className="label">
-            Название анализа <span className="text-[#B0503B]">*</span>
+            Название анализа <span className="text-citrus-700">*</span>
           </label>
           <input
             id="analysis-title"
@@ -222,7 +222,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
             autoComplete="off"
           />
           {errors.title && (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
               {errors.title}
             </p>
           )}
@@ -230,7 +230,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
 
         <div>
           <label htmlFor="analysis-date" className="label">
-            Дата анализа <span className="text-[#B0503B]">*</span>
+            Дата анализа <span className="text-citrus-700">*</span>
           </label>
           <input
             id="analysis-date"
@@ -244,7 +244,7 @@ function UploadAnalysisModal({ open, onClose, onUploaded }: UploadModalProps) {
             className={cn('input', errors.date && 'input-error')}
           />
           {errors.date && (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
               {errors.date}
             </p>
           )}
@@ -493,7 +493,7 @@ export default function AnalysesPage() {
             <FileText className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="break-words font-display text-[17px] font-bold leading-snug text-ink sm:text-lg">
+            <h2 className="card-title break-words">
               {viewer?.meta?.title || 'Просмотр анализа'}
             </h2>
             {viewer?.meta && (
@@ -526,7 +526,7 @@ export default function AnalysesPage() {
               <button
                 type="button"
                 onClick={() => setDeleteTarget(viewer.meta as AnalysisItem)}
-                className="btn btn-outline btn-sm min-h-[42px] !px-3 !text-[#9A4433] hover:!border-[#C46A55]/50 hover:!bg-[#C46A55]/10 dark:!text-[#F0A493]"
+                className="btn btn-outline btn-sm min-h-[42px] !px-3 !text-citrus-700 hover:!border-citrus-500/50 hover:!bg-citrus-400/10 dark:!text-citrus-300"
                 title="Удалить анализ"
                 aria-label="Удалить анализ"
               >
@@ -608,7 +608,7 @@ export default function AnalysesPage() {
         <section aria-label="Список анализов" className={cn('min-w-0', isViewing && 'hidden lg:block')}>
           <div className={cn('card p-4 sm:p-5', isViewing && 'lg:sticky lg:top-[84px]')}>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-ink sm:text-lg">Мои анализы</h2>
+              <h2 className="section-title">Мои анализы</h2>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -743,7 +743,7 @@ export default function AnalysesPage() {
               ) : (
                 <ul className="space-y-2.5">
                   {listError && (
-                    <li className="rounded-xl bg-citrus-50 px-3 py-2 text-xs font-medium text-[#7A4E00] dark:bg-citrus-400/10 dark:text-citrus-200">
+                    <li className="rounded-xl bg-citrus-50 px-3 py-2 text-xs font-medium text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200">
                       {listError}
                     </li>
                   )}
@@ -805,7 +805,7 @@ export default function AnalysesPage() {
               <span className="flex h-20 w-20 items-center justify-center rounded-[28px] bg-mint-50 text-forest dark:bg-mint-400/15 dark:text-mint-200">
                 <Eye className="h-9 w-9" strokeWidth={1.7} aria-hidden="true" />
               </span>
-              <h2 className="mt-5 font-display text-xl font-bold tracking-tight text-ink">Встроенный просмотр PDF</h2>
+              <h2 className="card-title mt-5">Встроенный просмотр PDF</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 Выберите анализ из списка — документ откроется здесь, рядом со списком. На смартфоне просмотрщик займёт весь экран.
               </p>

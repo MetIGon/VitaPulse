@@ -8,22 +8,24 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* Brandbook palette: Cloud #F6F9F8 holds the light medical air (60%). */
     --c-bg: 246 249 248; /* Cloud #F6F9F8 */
-    --c-surface: 255 255 255;
-    --c-surface-2: 236 244 241;
+    --c-surface: 246 249 248; /* Cloud cards */
+    --c-surface-2: 234 242 239; /* Cloud + Sage inset */
     --c-ink: 20 32 28; /* Ink #14201C */
-    --c-muted: 86 108 100;
+    --c-muted: 74 98 89; /* Ink softened with Sage */
     --c-line: 199 218 210; /* Sage #C7DAD2 */
   }
 
   .dark {
     color-scheme: dark;
-    --c-bg: 10 19 16;
-    --c-surface: 17 30 25;
-    --c-surface-2: 23 40 34;
-    --c-ink: 232 242 238;
-    --c-muted: 151 175 165;
-    --c-line: 38 61 52;
+    /* Dark theme still lives inside the palette: Ink base, Forest-tinted surfaces, Cloud text. */
+    --c-bg: 20 32 28; /* Ink #14201C */
+    --c-surface: 25 43 36;
+    --c-surface-2: 33 55 46;
+    --c-ink: 246 249 248; /* Cloud */
+    --c-muted: 199 218 210; /* Sage */
+    --c-line: 53 83 72;
   }
 
   * {
@@ -36,7 +38,7 @@
   }
 
   body {
-    @apply min-h-screen overflow-x-hidden bg-bg font-sans text-ink antialiased;
+    @apply min-h-screen overflow-x-hidden bg-bg font-sans text-[14px] leading-[22px] text-ink antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
@@ -45,7 +47,7 @@
   h3,
   h4,
   h5 {
-    @apply font-display;
+    @apply font-display text-ink;
   }
 
   button,
@@ -71,12 +73,38 @@
 }
 
 @layer components {
+  /* Brandbook typography hierarchy: H1 44/52 Bold, H2 32/40 Bold, H3 22/30 SemiBold,
+     Body L 17/27, Body M 14/22, Caption 11/16 Medium. Mobile scales H1/H2 down. */
+  .type-h1 {
+    @apply text-balance font-display text-[32px] font-bold leading-[38px] tracking-[-0.02em] text-ink sm:text-[44px] sm:leading-[52px];
+  }
+
+  .type-h2 {
+    @apply text-balance font-display text-[26px] font-bold leading-[32px] tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[40px];
+  }
+
+  .type-h3 {
+    @apply text-balance font-display text-[22px] font-semibold leading-[30px] tracking-[-0.01em] text-ink;
+  }
+
+  .type-body-l {
+    @apply text-[17px] leading-[27px];
+  }
+
+  .type-body-m {
+    @apply text-[14px] leading-[22px];
+  }
+
+  .type-caption {
+    @apply text-[11px] font-medium leading-[16px];
+  }
+
   .card {
-    @apply rounded-3xl border border-line/60 bg-surface shadow-card;
+    @apply rounded-3xl border border-line/80 bg-surface shadow-card;
   }
 
   .card-flat {
-    @apply rounded-3xl border border-line/60 bg-surface;
+    @apply rounded-3xl border border-line/80 bg-surface;
   }
 
   .btn {
@@ -88,7 +116,7 @@
   }
 
   .btn-cta {
-    @apply bg-citrus text-[#14201C] shadow-[0_10px_24px_-10px_rgba(255,176,32,0.8)] hover:bg-citrus-300 active:bg-citrus-500;
+    @apply bg-citrus text-ink-fixed shadow-[0_10px_24px_-10px_rgba(255,176,32,0.8)] hover:bg-citrus-300 active:bg-citrus-500;
   }
 
   .btn-outline {
@@ -104,7 +132,7 @@
   }
 
   .btn-sm {
-    @apply min-h-[38px] rounded-xl px-3 py-1.5 text-[13px];
+    @apply min-h-[38px] rounded-xl px-3 py-1.5 text-sm;
   }
 
   .btn-lg {
@@ -112,31 +140,35 @@
   }
 
   .icon-btn {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-current transition duration-150 hover:bg-black/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/10;
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-current transition duration-150 hover:bg-forest/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-white/10;
   }
 
   .input {
-    @apply min-h-[48px] w-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15px] text-ink outline-none transition duration-150 placeholder:text-muted/60 focus:border-forest focus:ring-4 focus:ring-mint/20 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:border-mint;
+    @apply min-h-[48px] w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm leading-[22px] text-ink outline-none transition duration-150 placeholder:text-muted/60 focus:border-forest focus:ring-4 focus:ring-mint/20 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:border-mint;
   }
 
   .input-error {
-    @apply border-[#C46A55] focus:border-[#C46A55] focus:ring-[#C46A55]/15;
+    @apply border-citrus-500 bg-citrus-400/[0.06] focus:border-citrus-500 focus:ring-citrus-400/25 dark:border-citrus-400;
   }
 
   .label {
-    @apply mb-1.5 block text-[13px] font-semibold text-ink;
+    @apply mb-1.5 block text-sm font-semibold text-ink;
   }
 
   .hint {
-    @apply text-xs leading-relaxed text-muted;
+    @apply text-[11px] font-medium leading-[16px] text-muted;
   }
 
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full border border-line/80 bg-surface px-3 py-1.5 text-xs font-medium text-ink transition;
   }
 
+  .card-title {
+    @apply text-balance font-display text-[22px] font-semibold leading-[30px] tracking-[-0.01em] text-ink;
+  }
+
   .section-title {
-    @apply font-display text-lg font-bold tracking-tight text-ink sm:text-xl;
+    @apply text-balance font-display text-[26px] font-bold leading-[32px] tracking-[-0.02em] text-ink sm:text-[32px] sm:leading-[40px];
   }
 
   .no-scrollbar {
@@ -158,14 +190,14 @@
 
   .mesh-light {
     background:
-      radial-gradient(900px 380px at 85% -10%, rgba(52, 199, 166, 0.16), transparent 65%),
-      radial-gradient(700px 340px at 0% 10%, rgba(255, 176, 32, 0.1), transparent 60%);
+      radial-gradient(900px 380px at 85% -10%, rgba(52, 199, 166, 0.1), transparent 65%),
+      radial-gradient(700px 340px at 0% 10%, rgba(255, 176, 32, 0.05), transparent 60%);
   }
 
   .dark .mesh-light {
     background:
-      radial-gradient(900px 380px at 85% -10%, rgba(52, 199, 166, 0.1), transparent 65%),
-      radial-gradient(700px 340px at 0% 10%, rgba(255, 176, 32, 0.05), transparent 60%);
+      radial-gradient(900px 380px at 85% -10%, rgba(52, 199, 166, 0.07), transparent 65%),
+      radial-gradient(700px 340px at 0% 10%, rgba(255, 176, 32, 0.035), transparent 60%);
   }
 }
 

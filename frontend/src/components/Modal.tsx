@@ -95,7 +95,7 @@ export default function Modal({
         aria-label="Закрыть окно"
         tabIndex={-1}
         onClick={() => dismissible && onClose()}
-        className="absolute inset-0 cursor-default bg-[#0A1310]/55 backdrop-blur-[2px] animate-fade-in"
+        className="absolute inset-0 cursor-default bg-ink-fixed/60 backdrop-blur-[2px] animate-fade-in"
       />
       <div
         ref={panelRef}
@@ -112,7 +112,7 @@ export default function Modal({
         <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
         <div className="flex items-start gap-3 px-5 pb-3 pt-4 sm:px-6 sm:pt-5">
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="font-display text-lg font-bold leading-tight text-ink sm:text-xl">
+            <h2 id={titleId} className="card-title">
               {title}
             </h2>
             {description && (

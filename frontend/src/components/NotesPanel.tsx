@@ -190,7 +190,7 @@ export default function NotesPanel({ date, intakeId, title, subtitle, compact = 
           <MessageSquareText className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <HeadingTag className="font-display text-base font-bold text-ink sm:text-lg">
+          <HeadingTag className="card-title">
             {title || 'Заметки о самочувствии'}
           </HeadingTag>
           <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
@@ -247,7 +247,7 @@ export default function NotesPanel({ date, intakeId, title, subtitle, compact = 
           </button>
         </div>
         {formError && (
-          <p role="alert" className="mt-2 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+          <p role="alert" className="mt-2 text-xs font-medium text-citrus-700 dark:text-citrus-300">
             {formError}
           </p>
         )}
@@ -313,7 +313,7 @@ export default function NotesPanel({ date, intakeId, title, subtitle, compact = 
                           onClick={() => setDeleteTarget(note)}
                           aria-label="Удалить заметку"
                           title="Удалить"
-                          className="icon-btn h-9 w-9 rounded-xl text-muted hover:text-[#B0503B] dark:hover:text-[#F0A493]"
+                          className="icon-btn h-9 w-9 rounded-xl text-muted hover:text-citrus-700 dark:hover:text-citrus-300"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -342,7 +342,7 @@ export default function NotesPanel({ date, intakeId, title, subtitle, compact = 
                         aria-label="Изменённый текст заметки"
                       />
                       {editError && (
-                        <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                        <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                           {editError}
                         </p>
                       )}

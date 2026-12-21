@@ -25,12 +25,10 @@ export default function PageIntro({ title, subtitle, eyebrow, backTo, backLabel 
           </Link>
         )}
         {eyebrow && (
-          <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-mint-600 dark:text-mint-300">{eyebrow}</p>
+          <p className="type-caption mb-1 uppercase tracking-[0.14em] text-mint-600 dark:text-mint-300">{eyebrow}</p>
         )}
-        <h1 className="text-balance font-display text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">
-          {title}
-        </h1>
-        {subtitle && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">{subtitle}</p>}
+        <h1 className="type-h1">{title}</h1>
+        {subtitle && <p className="type-body-l mt-2 max-w-2xl text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>

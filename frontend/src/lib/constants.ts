@@ -25,13 +25,14 @@ export const INTAKE_TYPES: { value: IntakeType; label: string; hint: string }[] 
   { value: 'medicine', label: 'Лекарство', hint: 'По назначению врача' },
 ];
 
+/** Brandbook palette only: Forest, Fresh Mint, Citrus, Sage-family tints. */
 export const INTAKE_COLORS = [
   '#1F6F5C',
   '#34C7A6',
   '#FFB020',
-  '#7FA99B',
-  '#5B7C99',
-  '#B08968',
+  '#2C816B',
+  '#7AB8A6',
+  '#C77A05',
 ];
 
 export const INTAKE_ICONS = [
@@ -49,9 +50,9 @@ export const INTAKE_ICONS = [
 
 export const DEFAULT_COLOR_BY_TYPE: Record<IntakeType, string> = {
   vitamin: '#FFB020',
-  mineral: '#7FA99B',
+  mineral: '#7AB8A6',
   supplement: '#34C7A6',
-  medicine: '#5B7C99',
+  medicine: '#1F6F5C',
 };
 
 export const DEFAULT_ICON_BY_TYPE: Record<IntakeType, string> = {

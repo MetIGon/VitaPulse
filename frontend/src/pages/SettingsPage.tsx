@@ -296,7 +296,7 @@ export default function SettingsPage() {
                   </span>
                 </div>
               ) : push.permission === 'denied' ? (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-citrus-400/45 bg-citrus-50 px-4 py-3.5 text-[13px] leading-relaxed text-[#7A4E00] dark:bg-citrus-400/10 dark:text-citrus-200">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-citrus-400/45 bg-citrus-50 px-4 py-3.5 text-[13px] leading-relaxed text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     Уведомления заблокированы в настройках браузера для этого сайта. Разрешите их в настройках сайта (значок замка в адресной строке) и обновите страницу —
@@ -388,7 +388,7 @@ export default function SettingsPage() {
               {errors.form && (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]"
+                  className="rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300"
                 >
                   {errors.form}
                 </div>
@@ -476,7 +476,7 @@ export default function SettingsPage() {
                       ))}
                     </div>
                     {errors.delay ? (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                         {errors.delay}
                       </p>
                     ) : (
@@ -534,7 +534,7 @@ export default function SettingsPage() {
                       </div>
                     </div>
                     {errors.quiet ? (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#B0503B] dark:text-[#F0A493]">
+                      <p role="alert" className="mt-1.5 text-xs font-medium text-citrus-700 dark:text-citrus-300">
                         {errors.quiet}
                       </p>
                     ) : (

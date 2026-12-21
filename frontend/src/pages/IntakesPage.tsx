@@ -72,7 +72,7 @@ function todayStatus(intake: Intake): { label: string; tone: 'mint' | 'forest' |
 const TONE_CLASSES: Record<string, string> = {
   mint: 'border-mint-400/50 bg-mint-50 text-forest-700 dark:bg-mint-400/15 dark:text-mint-200',
   forest: 'border-forest-300/50 bg-forest-50 text-forest-700 dark:bg-forest-400/15 dark:text-forest-100',
-  citrus: 'border-citrus-400/50 bg-citrus-50 text-[#8A5A00] dark:bg-citrus-400/10 dark:text-citrus-200',
+  citrus: 'border-citrus-400/50 bg-citrus-50 text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200',
   muted: 'border-line/70 bg-surface2/70 text-muted',
 };
 
@@ -344,7 +344,7 @@ export default function IntakesPage() {
               ) : (
                 <ul className="space-y-2.5">
                   {listError && (
-                    <li className="rounded-xl bg-citrus-50 px-3 py-2 text-xs font-medium text-[#7A4E00] dark:bg-citrus-400/10 dark:text-citrus-200">
+                    <li className="rounded-xl bg-citrus-50 px-3 py-2 text-xs font-medium text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200">
                       {listError}
                     </li>
                   )}
@@ -427,7 +427,7 @@ export default function IntakesPage() {
               <span className="flex h-20 w-20 items-center justify-center rounded-[28px] bg-mint-50 text-forest dark:bg-mint-400/15 dark:text-mint-200">
                 <IntakeIcon name="pill" className="h-9 w-9" strokeWidth={1.7} />
               </span>
-              <h2 className="mt-5 font-display text-xl font-bold tracking-tight text-ink">Выберите приём из списка</h2>
+              <h2 className="card-title mt-5">Выберите приём из списка</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 Здесь появится карточка приёма: расписание, прогресс курса, история отметок за 30 дней и заметки о самочувствии.
               </p>

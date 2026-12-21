@@ -154,12 +154,12 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-bg text-ink">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-hidden bg-gradient-to-b from-forest-600 via-forest-700 to-forest-900 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col overflow-hidden bg-forest text-white lg:flex">
         <div
-          className="pointer-events-none absolute inset-0 opacity-70"
+          className="pointer-events-none absolute inset-0 opacity-40"
           style={{
             background:
-              'radial-gradient(260px 200px at 85% 0%, rgba(52,199,166,0.28), transparent 70%), radial-gradient(240px 200px at 0% 100%, rgba(255,176,32,0.12), transparent 70%)',
+              'radial-gradient(260px 200px at 85% 0%, rgba(52,199,166,0.14), transparent 70%), radial-gradient(240px 200px at 0% 100%, rgba(255,176,32,0.06), transparent 70%)',
           }}
           aria-hidden="true"
         />
@@ -180,7 +180,7 @@ export default function Layout() {
                   className={({ isActive }) =>
                     `group relative flex min-h-[46px] items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[14.5px] font-semibold transition ${
                       isActive
-                        ? 'bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                        ? 'bg-mint-400/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
                         : 'text-white/70 hover:bg-white/[0.08] hover:text-white'
                     }`
                   }
@@ -188,7 +188,7 @@ export default function Layout() {
                   {({ isActive }) => (
                     <>
                       <span
-                        className={`absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-mint-300 transition-opacity ${
+                        className={`absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-mint-400 transition-opacity ${
                           isActive ? 'opacity-100' : 'opacity-0'
                         }`}
                         aria-hidden="true"
@@ -286,7 +286,7 @@ export default function Layout() {
               >
                 <Bell className="h-5 w-5" />
                 {unread > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-citrus px-1 text-[10px] font-extrabold leading-none text-[#14201C] ring-2 ring-forest">
+                  <span className="absolute right-1.5 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-citrus px-1 text-[10px] font-bold leading-none text-ink-fixed ring-2 ring-forest">
                     {unread > 9 ? '9+' : unread}
                   </span>
                 )}
@@ -324,7 +324,7 @@ export default function Layout() {
             >
               <Bell className="h-5 w-5" />
               {unread > 0 && (
-                <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-citrus px-1 text-[10px] font-extrabold leading-none text-[#14201C] ring-2 ring-bg">
+                <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-citrus px-1 text-[10px] font-bold leading-none text-ink-fixed ring-2 ring-bg">
                   {unread > 9 ? '9+' : unread}
                 </span>
               )}
@@ -336,7 +336,7 @@ export default function Layout() {
           {!online && (
             <div
               role="status"
-              className="mb-4 flex items-start gap-2.5 rounded-2xl border border-citrus-400/50 bg-citrus-50 px-4 py-3 text-sm font-medium text-[#7A4E00] dark:bg-citrus-400/10 dark:text-citrus-200"
+              className="mb-4 flex items-start gap-2.5 rounded-2xl border border-citrus-400/50 bg-citrus-50 px-4 py-3 text-sm font-medium text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200"
             >
               <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Нет подключения к интернету. Показаны сохранённые данные — изменения можно будет внести, когда связь вернётся.</span>
@@ -359,7 +359,7 @@ export default function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   `flex min-h-[54px] select-none flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold leading-none transition ${
-                    isActive ? 'text-forest dark:text-mint-300' : 'text-muted hover:text-ink'
+                    isActive ? 'text-forest-700 dark:text-mint-200' : 'text-muted hover:text-ink'
                   }`
                 }
               >
@@ -367,7 +367,7 @@ export default function Layout() {
                   <>
                     <span
                       className={`flex h-7 w-12 items-center justify-center rounded-full transition ${
-                        isActive ? 'bg-mint-50 dark:bg-mint-400/15' : 'bg-transparent'
+                        isActive ? 'bg-mint-400 text-ink-fixed' : 'bg-transparent'
                       }`}
                     >
                       <Icon className="h-[21px] w-[21px]" strokeWidth={isActive ? 2.3 : 1.9} aria-hidden="true" />

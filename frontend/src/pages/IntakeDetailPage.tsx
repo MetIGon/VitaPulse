@@ -48,7 +48,7 @@ const DAY_CELL_CLASSES: Record<HistoryDay['status'], string> = {
   none: 'border border-line/40 bg-surface2/40 text-muted/50',
   complete: 'bg-mint-500 text-white',
   partial: 'bg-mint-200 text-forest-900 dark:bg-mint-600/60 dark:text-white',
-  missed: 'bg-citrus-200 text-[#6B4400] dark:bg-citrus-400/25 dark:text-citrus-100',
+  missed: 'bg-citrus-200 text-citrus-800 dark:bg-citrus-400/25 dark:text-citrus-100',
   upcoming: 'border border-forest/25 bg-surface text-forest dark:border-mint-400/30 dark:text-mint-200',
 };
 
@@ -268,13 +268,13 @@ export default function IntakeDetailPage() {
           <div className="flex min-w-0 items-center gap-3">
             <IntakeIconBubble icon={intake.icon} color={intake.color} size="lg" />
             <div className="min-w-0">
-              <h1 className="break-words font-display text-[24px] font-extrabold leading-tight tracking-tight text-ink sm:text-[28px]">
+              <h1 className="type-h1 break-words">
                 {intake.name}
               </h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 <TypeBadge type={intake.type} />
                 {intake.byDoctor && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#5B7C99]/30 bg-[#5B7C99]/10 px-2 py-0.5 text-[11px] font-semibold leading-tight text-[#40607C] dark:text-[#B7CDDF]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-line bg-sage/30 px-2 py-0.5 text-[11px] font-semibold leading-tight text-ink/75 dark:border-sage/20 dark:bg-sage/10 dark:text-cloud/80">
                     <Stethoscope className="h-3 w-3" aria-hidden="true" />
                     По назначению врача
                   </span>
@@ -296,7 +296,7 @@ export default function IntakeDetailPage() {
               <button
                 type="button"
                 onClick={() => setDeleteOpen(true)}
-                className="btn btn-outline btn-sm min-h-[44px] flex-1 !text-[#9A4433] hover:!border-[#C46A55]/50 hover:!bg-[#C46A55]/10 sm:flex-none dark:!text-[#F0A493]"
+                className="btn btn-outline btn-sm min-h-[44px] flex-1 !text-citrus-700 hover:!border-citrus-500/50 hover:!bg-citrus-400/10 sm:flex-none dark:!text-citrus-300"
               >
                 <Trash2 className="h-4 w-4" />
                 Удалить
@@ -411,7 +411,7 @@ export default function IntakeDetailPage() {
                   today.scheduled && today.status === 'taken'
                     ? 'bg-mint-50 text-forest-700 dark:bg-mint-400/15 dark:text-mint-200'
                     : today.due > 0
-                      ? 'bg-citrus-50 text-[#8A5A00] dark:bg-citrus-400/10 dark:text-citrus-200'
+                      ? 'bg-citrus-50 text-citrus-700 dark:bg-citrus-400/10 dark:text-citrus-200'
                       : 'bg-surface2/70 text-muted',
                 )}
               >
@@ -434,7 +434,7 @@ export default function IntakeDetailPage() {
           </section>
 
           {isMedicine && (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-[#5B7C99]/30 bg-[#5B7C99]/[0.08] px-4 py-3.5 text-[13px] leading-relaxed text-[#3D5A73] dark:text-[#C2D5E4]">
+            <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-sage/30 dark:border-sage/20 dark:bg-sage/10 px-4 py-3.5 text-[13px] leading-relaxed text-ink/75 dark:dark:text-cloud/80">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Дозу, схему и отмену препарата определяет только врач. Если вы заметили необычную реакцию или сомневаетесь в приёме,
@@ -562,7 +562,7 @@ export default function IntakeDetailPage() {
                                 : locked
                                   ? 'cursor-not-allowed border-line bg-surface2 text-muted'
                                   : missed
-                                    ? 'border-citrus-400/60 bg-citrus-50 text-[#8A5A00] hover:bg-citrus-100 dark:bg-citrus-400/10 dark:text-citrus-200 dark:hover:bg-citrus-400/20'
+                                    ? 'border-citrus-400/60 bg-citrus-50 text-citrus-700 hover:bg-citrus-100 dark:bg-citrus-400/10 dark:text-citrus-200 dark:hover:bg-citrus-400/20'
                                     : 'border-line bg-surface text-forest hover:border-forest/40 hover:bg-forest-50 dark:text-mint-200 dark:hover:bg-forest-400/10',
                             )}
                           >

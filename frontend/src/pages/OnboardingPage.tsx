@@ -105,9 +105,9 @@ export default function OnboardingPage() {
               <div key={s.key} className="flex flex-1 items-center gap-2">
                 <span
                   className={cn(
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition',
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition',
                     index < step
-                      ? 'bg-mint-400 text-[#14201C]'
+                      ? 'bg-mint-400 text-ink-fixed'
                       : index === step
                         ? 'bg-forest text-white'
                         : 'bg-surface2 text-muted',
@@ -135,10 +135,10 @@ export default function OnboardingPage() {
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-mint-50 text-forest dark:bg-mint-400/15 dark:text-mint-200">
                 <UserRound className="h-6 w-6" aria-hidden="true" />
               </span>
-              <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight sm:text-[28px]">
+              <h1 className="type-h1 mt-4">
                 Давайте познакомимся
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+              <p className="type-body-l mt-2 text-muted">
                 Эти данные нужны, чтобы отчёт по опросу был точнее, а обращения — по имени. Изменить их можно в любой момент в профиле.
               </p>
 
@@ -213,10 +213,10 @@ export default function OnboardingPage() {
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-citrus-50 text-citrus-600 dark:bg-citrus-400/15 dark:text-citrus-300">
                 <HeartHandshake className="h-6 w-6" aria-hidden="true" />
               </span>
-              <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight sm:text-[28px]">
+              <h1 className="type-h1 mt-4">
                 Что для вас важно сейчас?
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted sm:text-[15px]">
+              <p className="type-body-l mt-2 text-muted">
                 Выберите одну или несколько целей. Это не назначение — цели лишь помогают подобрать темы для отчёта и разговора с врачом.
               </p>
 
@@ -261,10 +261,10 @@ export default function OnboardingPage() {
               <span className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-3xl bg-mint-50 text-forest dark:bg-mint-400/15 dark:text-mint-200">
                 <Sparkles className="h-8 w-8" aria-hidden="true" />
               </span>
-              <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight sm:text-[28px]">
+              <h1 className="type-h1 mt-4">
                 {name.trim() ? `${name.trim().split(/\s+/)[0]}, всё готово!` : 'Всё готово!'}
               </h1>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
+              <p className="type-body-l mx-auto mt-2 max-w-md text-muted">
                 Профиль заполнен. Теперь можно добавить первый приём или пройти короткий опрос — он займёт около минуты и соберёт базовый отчёт-подсказку.
               </p>
 
@@ -302,7 +302,7 @@ export default function OnboardingPage() {
           {error && (
             <div
               role="alert"
-              className="mt-5 rounded-2xl border border-[#C46A55]/40 bg-[#C46A55]/10 px-4 py-3 text-sm font-medium leading-relaxed text-[#9A4433] dark:text-[#F0A493]"
+              className="mt-5 rounded-2xl border border-citrus-500/45 bg-citrus-400/10 px-4 py-3 text-sm font-medium leading-relaxed text-citrus-700 dark:text-citrus-300"
             >
               {error}
             </div>
@@ -326,7 +326,7 @@ export default function OnboardingPage() {
                   type="button"
                   onClick={() => void goNext()}
                   disabled={saving}
-                  className={cn('btn btn-lg', step === 1 && goals.length > 0 ? 'btn-cta' : 'btn-primary')}
+                  className="btn btn-cta btn-lg"
                 >
                   {saving && <Loader2 className="h-5 w-5 animate-spin" />}
                   {step === 1 ? (goals.length ? 'Завершить настройку' : 'Пропустить') : 'Далее'}
