@@ -160,12 +160,18 @@ async function start() {
   const server = app.listen(port, '0.0.0.0', () => {
     console.log(`\n  VitaPulse API · http://localhost:${port}`);
     console.log(`  Frontend dist: ${fs.existsSync(INDEX_HTML) ? FRONTEND_DIST : 'not built (use npm run dev)'}`);
-    if (seeded) {
+    if (seeded === 'demo') {
+      const adminContact = process.env.ADMIN_CONTACT || 'admin@vitapulse.app';
+      const adminPassword = process.env.ADMIN_PASSWORD || 'Admin123!';
+      const demoPassword = process.env.DEMO_PASSWORD || 'Demo1234!';
       console.log('  Demo data seeded:');
-      console.log('    admin@vitapulse.app / Admin123!  (администратор)');
-      console.log('    anna@vitapulse.app / Demo1234!   (демо-пользователь)');
-      console.log('    mikhail@vitapulse.app / Demo1234!');
-      console.log('    +7 999 123-45-67 / Demo1234!     (Елена, вход по телефону)');
+      console.log(`    ${adminContact} / ${adminPassword}  (администратор)`);
+      console.log(`    anna@vitapulse.app / ${demoPassword}   (демо-пользователь)`);
+      console.log(`    mikhail@vitapulse.app / ${demoPassword}`);
+      console.log(`    +7 999 123-45-67 / ${demoPassword}     (Елена, вход по телефону)`);
+    } else if (seeded === 'admin') {
+      console.log('  Admin account seeded (SEED_DEMO=false):');
+      console.log(`    ${process.env.ADMIN_CONTACT || 'admin@vitapulse.app'} (пароль из ADMIN_PASSWORD)`);
     }
   });
 

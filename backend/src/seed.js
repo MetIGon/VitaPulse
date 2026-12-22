@@ -9,6 +9,7 @@ import {
   formatLocalDate,
   formatRuDate,
   getZonedNow,
+  normalizeContact,
   pluralRu,
   timeToMinutes,
   weekdayISO,
@@ -20,6 +21,7 @@ const FONT_PATH = path.join(BACKEND_ROOT, 'assets', 'DejaVuSans.ttf');
 const DAYS_ALL = [1, 2, 3, 4, 5, 6, 7];
 const DEMO_PASSWORD = 'Demo1234!';
 const ADMIN_PASSWORD = 'Admin123!';
+const DEFAULT_ADMIN_CONTACT = 'admin@vitapulse.app';
 
 function localIso(dateStr, timeStr = '10:00', plusMinutes = 0) {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -269,9 +271,45 @@ function createMissedEvent(userId, intakeId, def, date, slotTime, rand) {
 
 /* ------------------------------ Main seed ------------------------------ */
 
+function seedCatalog(today) {
+  const categories = [
+    ['Витамин D3', 'vitamin', 'Холекальциферол — жирорастворимый витамин, который часто обсуждают в контексте костей и иммунитета.'],
+    ['Витамин C', 'vitamin', 'Аскорбиновая кислота — водорастворимый витамин, который участвует в работе иммунной системы и синтезе коллагена.'],
+    ['Витамин B12', 'vitamin', 'Кобаламин — витамин группы B, который важен для нервной системы и кроветворения.'],
+    ['Витамин E', 'vitamin', 'Токоферол — жирорастворимый антиоксидант, который иногда обсуждают в контексте кожи.'],
+    ['Магний', 'mineral', 'Минерал, который участвует в работе мышц и нервной системы. Формы и дозы не подбираются приложением.'],
+    ['Железо', 'mineral', 'Минерал, необходимый для переноса кислорода кровью. Приём и контроль показателей стоит обсуждать с врачом.'],
+    ['Цинк', 'mineral', 'Минерал, который участвует в работе иммунной системы и обмене веществ.'],
+    ['Кальций', 'mineral', 'Основной минерал костной ткани; часто обсуждается вместе с витамином D.'],
+    ['Омега-3', 'supplement', 'Полиненасыщенные жирные кислоты, которые часто выбирают для поддержки сердца и сосудов.'],
+    ['Пробиотик', 'supplement', 'Препараты с полезными бактериями для поддержки микрофлоры кишечника.'],
+    ['Коллаген', 'supplement', 'Белковая добавка, которую часто обсуждают в контексте кожи, волос и суставов.'],
+    ['Фолиевая кислота', 'supplement', 'Витамин B9, особенно значимый при планировании беременности — только по согласованию с врачом.'],
+  ];
+  for (const [name, type, description] of categories) {
+    run(
+      'INSERT INTO catalog_categories (name, type, description, created_at) VALUES (?, ?, ?, ?)',
+      name,
+      type,
+      description,
+      localIso(addDays(today, -55), '12:00'),
+    );
+  }
+}
+
 export async function seedDatabase() {
   const existing = get('SELECT COUNT(*) AS count FROM users');
   if (existing.count > 0) return false;
+
+  // Demo accounts are seeded by default (useful for a public demo).
+  // SEED_DEMO=false seeds only the catalog + one admin; users register themselves.
+  const seedDemo = process.env.SEED_DEMO !== 'false';
+  const demoPassword = process.env.DEMO_PASSWORD || DEMO_PASSWORD;
+  const adminPassword = process.env.ADMIN_PASSWORD || ADMIN_PASSWORD;
+  const adminContact = normalizeContact(process.env.ADMIN_CONTACT || DEFAULT_ADMIN_CONTACT);
+  if (!adminContact) {
+    throw new Error('ADMIN_CONTACT должен быть e-mail или телефоном, например admin@example.com');
+  }
 
   const now = new Date();
   const today = formatLocalDate(now);
@@ -279,58 +317,41 @@ export async function seedDatabase() {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Moscow';
   const rand = mulberry32(20261218);
 
-  const hashDemo = bcrypt.hashSync(DEMO_PASSWORD, 10);
-  const hashAdmin = bcrypt.hashSync(ADMIN_PASSWORD, 10);
+  const hashAdmin = bcrypt.hashSync(adminPassword, 10);
+  const hashDemo = seedDemo ? bcrypt.hashSync(demoPassword, 10) : '';
 
   // Prepare demo PDFs on disk before opening the DB transaction.
   const annaName = 'Анна Смирнова';
   const pdf1Date = addDays(today, -12);
   const pdf2Date = addDays(today, -25);
-  const pdf1Stored = `${randomUUID()}.pdf`;
-  const pdf2Stored = `${randomUUID()}.pdf`;
-  const pdf1Buffer = await generatePdfBuffer({
-    title: 'Общий анализ крови',
-    analysisDate: pdf1Date,
-    patientName: annaName,
-  });
-  const pdf2Buffer = await generatePdfBuffer({
-    title: 'Витамин D, 25-OH',
-    analysisDate: pdf2Date,
-    patientName: annaName,
-  });
-  fs.writeFileSync(path.join(UPLOADS_DIR, pdf1Stored), pdf1Buffer);
-  fs.writeFileSync(path.join(UPLOADS_DIR, pdf2Stored), pdf2Buffer);
+  let pdf1Stored = '';
+  let pdf2Stored = '';
+  let pdf1Buffer = null;
+  let pdf2Buffer = null;
+  if (seedDemo) {
+    pdf1Stored = `${randomUUID()}.pdf`;
+    pdf2Stored = `${randomUUID()}.pdf`;
+    pdf1Buffer = await generatePdfBuffer({
+      title: 'Общий анализ крови',
+      analysisDate: pdf1Date,
+      patientName: annaName,
+    });
+    pdf2Buffer = await generatePdfBuffer({
+      title: 'Витамин D, 25-OH',
+      analysisDate: pdf2Date,
+      patientName: annaName,
+    });
+    fs.writeFileSync(path.join(UPLOADS_DIR, pdf1Stored), pdf1Buffer);
+    fs.writeFileSync(path.join(UPLOADS_DIR, pdf2Stored), pdf2Buffer);
+  }
 
   transaction(() => {
-    /* ------------------------------ Catalog ------------------------------ */
-    const categories = [
-      ['Витамин D3', 'vitamin', 'Холекальциферол — жирорастворимый витамин, который часто обсуждают в контексте костей и иммунитета.'],
-      ['Витамин C', 'vitamin', 'Аскорбиновая кислота — водорастворимый витамин, который участвует в работе иммунной системы и синтезе коллагена.'],
-      ['Витамин B12', 'vitamin', 'Кобаламин — витамин группы B, который важен для нервной системы и кроветворения.'],
-      ['Витамин E', 'vitamin', 'Токоферол — жирорастворимый антиоксидант, который иногда обсуждают в контексте кожи.'],
-      ['Магний', 'mineral', 'Минерал, который участвует в работе мышц и нервной системы. Формы и дозы не подбираются приложением.'],
-      ['Железо', 'mineral', 'Минерал, необходимый для переноса кислорода кровью. Приём и контроль показателей стоит обсуждать с врачом.'],
-      ['Цинк', 'mineral', 'Минерал, который участвует в работе иммунной системы и обмене веществ.'],
-      ['Кальций', 'mineral', 'Основной минерал костной ткани; часто обсуждается вместе с витамином D.'],
-      ['Омега-3', 'supplement', 'Полиненасыщенные жирные кислоты, которые часто выбирают для поддержки сердца и сосудов.'],
-      ['Пробиотик', 'supplement', 'Препараты с полезными бактериями для поддержки микрофлоры кишечника.'],
-      ['Коллаген', 'supplement', 'Белковая добавка, которую часто обсуждают в контексте кожи, волос и суставов.'],
-      ['Фолиевая кислота', 'supplement', 'Витамин B9, особенно значимый при планировании беременности — только по согласованию с врачом.'],
-    ];
-    for (const [name, type, description] of categories) {
-      run(
-        'INSERT INTO catalog_categories (name, type, description, created_at) VALUES (?, ?, ?, ?)',
-        name,
-        type,
-        description,
-        localIso(addDays(today, -55), '12:00'),
-      );
-    }
+    seedCatalog(today);
 
     /* ------------------------------ Users ------------------------------ */
     const adminId = createUser({
-      contact: 'admin@vitapulse.app',
-      contactType: 'email',
+      contact: adminContact.contact,
+      contactType: adminContact.type,
       passwordHash: hashAdmin,
       role: 'admin',
       name: 'Администратор VitaPulse',
@@ -341,6 +362,10 @@ export async function seedDatabase() {
       createdAt: localIso(addDays(today, -60), '10:00'),
       timezone,
     });
+    void adminId;
+
+    // Admin-only mode: no demo users, intakes, PDFs or analytics history.
+    if (!seedDemo) return;
 
     const annaRegDate = addDays(today, -48);
     const annaId = createUser({
@@ -769,7 +794,7 @@ export async function seedDatabase() {
     void adminId;
   });
 
-  return true;
+  return seedDemo ? 'demo' : 'admin';
 }
 
 export { DEMO_PASSWORD, ADMIN_PASSWORD };

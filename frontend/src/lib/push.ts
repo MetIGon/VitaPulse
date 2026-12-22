@@ -18,7 +18,9 @@ export function notificationPermission(): NotificationPermission | 'unsupported'
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) return null;
   try {
-    return await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    // BASE_URL is '/' for root deployments and '/<repo>/' for GitHub Pages project sites.
+    const base = import.meta.env.BASE_URL;
+    return await navigator.serviceWorker.register(`${base}sw.js`, { scope: base });
   } catch (err) {
     console.warn('[pwa] Service Worker registration failed:', err);
     return null;

@@ -44,6 +44,7 @@ VitaPulse/
 ├── package-lock.json
 ├── Dockerfile                    # сборка фронтенда + production-образ бэкенда
 ├── railway.json                  # railway-конфиг (DOCKERFILE, startCommand, healthcheck)
+├── .github/workflows/pages.yml   # сборка фронтенда и деплой на GitHub Pages
 ├── .dockerignore / .gitignore
 ├── tz.txt / brandbook.txt        # исходные требования и брендбук
 ├── QA-CHECKLIST.md               # чеклист проверки и результаты QA-прогона
@@ -57,7 +58,7 @@ VitaPulse/
 │   └── src/
 │       ├── index.js              # Express: API, раздача frontend/dist, старт планировщика
 │       ├── db.js                 # SQLite (node:sqlite), схема, транзакции
-│       ├── seed.js               # демо-данные при первом запуске пустой БД
+│       ├── seed.js               # сид при первом запуске пустой БД (демо или только админ)
 │       ├── serializers.js / utils.js
 │       ├── middleware/auth.js    # JWT-cookie, attachUser, requireAuth, requireAdmin
 │       ├── routes/               # auth, profile, settings, catalog, intakes, marks, day,
@@ -66,7 +67,7 @@ VitaPulse/
 │                                 # notifications, push (VAPID/Web Push), report, scheduler
 └── frontend/
     ├── package.json
-    ├── vite.config.ts            # dev-сервер 5173 и прокси /api → http://localhost:3001
+    ├── vite.config.ts            # dev-сервер 5173, прокси /api, base из VITE_BASE (Pages)
     ├── tailwind.config.js / postcss.config.js
     ├── public/
     │   ├── manifest.webmanifest
@@ -215,6 +216,12 @@ npm start
 | `VAPID_PUBLIC_KEY` | автогенерация | Публичный ключ Web Push (если не задан — создаётся и сохраняется в `$DATA_DIR/vapid.json`) |
 | `VAPID_PRIVATE_KEY` | автогенерация | Приватный ключ Web Push |
 | `VAPID_SUBJECT` | `mailto:hello@vitapulse.app` | Контакт владельца VAPID (e-mail или URL) |
+| `SEED_DEMO` | `true` | `false` — при первом запуске на пустой БД создать только справочник и администратора (без демо-пользователей, PDF и истории) |
+| `ADMIN_CONTACT` | `admin@vitapulse.app` | E-mail или телефон администратора, создаваемого сидом |
+| `ADMIN_PASSWORD` | `Admin123!` | Пароль администратора при первичном сиде |
+| `DEMO_PASSWORD` | `Demo1234!` | Пароль демо-аккаунтов при первичном сиде (`SEED_DEMO=true`) |
+
+> Переменные сида (`SEED_DEMO`, `ADMIN_CONTACT`, `ADMIN_PASSWORD`, `DEMO_PASSWORD`) действуют только при создании пустой БД. Чтобы применить их к уже развёрнутому сервису, удалите файлы БД в `DATA_DIR` (см. «Сбросить демо-данные») и перезапустите сервис.
 
 Пример локального запуска с production-режимом:
 
@@ -301,9 +308,12 @@ $env:API_URL = "https://your-app.up.railway.app"; $env:ADMIN_PASSWORD = "…"; n
    | `DATA_DIR` | `/data` (уже задано в Dockerfile, можно продублировать) |
    | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | необязательно; если не заданы — ключи сгенерируются в `/data/vapid.json` и переживут редеплой благодаря volume |
    | `VAPID_SUBJECT` | необязательно, например `mailto:admin@ваш-домен` |
+   | `SEED_DEMO` | `false` — если не нужны публичные демо-аккаунты (тогда создаётся только справочник и админ) |
+   | `ADMIN_CONTACT` / `ADMIN_PASSWORD` | контакт и пароль администратора для первичного сида (по умолчанию `admin@vitapulse.app` / `Admin123!`) |
+   | `DEMO_PASSWORD` | пароль демо-аккаунтов при `SEED_DEMO=true` (по умолчанию `Demo1234!`) |
    | `PORT` | Railway обычно задаёт сам; приложение слушает `process.env.PORT` |
 
-   `NODE_ENV=production` уже задан в Dockerfile. `CORS_ORIGIN` и `CROSS_SITE_COOKIES` нужны только если фронтенд вынесен на отдельный домен — в этой схеме один сервис, поэтому не требуются.
+   `NODE_ENV=production` уже задан в Dockerfile. `CORS_ORIGIN` и `CROSS_SITE_COOKIES` нужны только если фронтенд вынесен на отдельный домен (например, GitHub Pages — см. следующий раздел) — в этой схеме один сервис, поэтому не требуются.
 5. **Домен и HTTPS**: сервис → **Settings → Networking → Generate Domain** (или свой домен). Railway выдаёт HTTPS-сертификат автоматически — он обязателен для Service Worker, установки PWA и Web Push.
 6. **Проверьте здоровье**: `GET https://<ваш-домен>/api/health` → `{"status":"ok","service":"vitapulse",…}`. При первом старте на пустом `/data` автоматически создадутся схема и демо-данные (в логах деплоя будет список демо-аккаунтов).
 7. Прогоните smoke-тест против продакшена:
@@ -312,12 +322,61 @@ $env:API_URL = "https://your-app.up.railway.app"; $env:ADMIN_PASSWORD = "…"; n
    API_URL=https://<ваш-домен> ADMIN_CONTACT=admin@vitapulse.app ADMIN_PASSWORD=Admin123! npm run test:api
    ```
 
-> **Перед реальной эксплуатацией** смените пароли демо-аккаунтов (или очистите демо-данные, удалив файлы БД в volume, — но помните, что при пустой БД сид снова создаст демо-пользователей) и обязательно задайте собственный `JWT_SECRET`.
+> **Перед реальной эксплуатацией** задайте собственный `JWT_SECRET`, а для публичного сервиса отключите демо-аккаунты: `SEED_DEMO=false`, `ADMIN_CONTACT=<ваш e-mail>`, `ADMIN_PASSWORD=<надёжный пароль>` (действует только на пустой БД — при необходимости очистите файлы БД в volume и перезапустите сервис). Пользователи регистрируются сами; если демо-аккаунты всё же нужны, смените им пароли сразу после первого входа.
 
 ### Ограничения Railway-развёртывания
 
 - SQLite-файл в volume рассчитан на **один инстанс** сервиса. Не масштабируйте сервис горизонтально (несколько реплик) — для этого потребуется перейти на PostgreSQL (см. «Ограничения MVP»).
 - Планировщик уведомлений работает внутри процесса; при остановке сервиса push в этот момент не отправляются.
+
+---
+
+## Деплой фронтенда на GitHub Pages
+
+GitHub Pages раздаёт только статику, поэтому фронтенд (`frontend/dist`) публикуется на Pages, а API, SQLite, PDF и Web Push остаются на Railway (раздел выше). Оба адреса работают по HTTPS — это обязательно для Service Worker, установки PWA и Web Push.
+
+| Часть | Где живёт | Пример адреса |
+| --- | --- | --- |
+| React PWA (`frontend/dist`) | GitHub Pages | `https://<username>.github.io/` |
+| API `/api/*`, SQLite, uploads, scheduler, push | Railway | `https://<backend>.up.railway.app` |
+
+### Что уже готово в репозитории
+
+- **`.github/workflows/pages.yml`** — по push в `main` (и вручную через `workflow_dispatch`): `npm ci`, `npm run build` с `VITE_API_URL` и `VITE_BASE` из переменных репозитория, копия `index.html` → `404.html` для глубоких ссылок SPA, `configure-pages` / `upload-pages-artifact` / `deploy-pages`.
+- **`VITE_BASE`** (`frontend/vite.config.ts`) — база сборки: `/` по умолчанию (репозиторий `<username>.github.io` или свой домен) или `/<repo>/` для project pages. От базы зависят ссылки в `index.html`, `basename` у `BrowserRouter`, относительные `start_url`/`scope`/иконки манифеста, регистрация SW (`<base>sw.js`, scope `<base>`), precache и fallback в `sw.js`.
+- **Service Worker** обслуживает API и на другом origin (Pages + Railway): GET-запросы к `/api/*` кэшируются так же, как при same-origin, и отдаются из кэша при недоступности сети. Кэши API/PDF приватные и очищаются при входе, выходе и `401`.
+- **Сид с настройками**: `SEED_DEMO=false` + `ADMIN_CONTACT` / `ADMIN_PASSWORD` создают на пустой БД только справочник и администратора; `DEMO_PASSWORD` задаёт пароль демо-аккаунтов.
+
+### Шаги
+
+1. **Backend на Railway** — выполните шаги из раздела «Деплой на Railway» и получите домен `https://<backend>.up.railway.app`. В **Variables** добавьте:
+   - `CORS_ORIGIN` = `https://<username>.github.io` — точный origin фронтенда (схема + хост, без пути и слэша в конце; для project page origin всё равно `https://<username>.github.io`);
+   - `CROSS_SITE_COOKIES` = `true` — cookie входа станет `SameSite=None; Secure`;
+   - при необходимости — `SEED_DEMO`, `ADMIN_CONTACT`, `ADMIN_PASSWORD`, `DEMO_PASSWORD` (см. «Переменные окружения»).
+2. **Имя репозитория**: если репозиторий называется `<username>.github.io`, сайт публикуется в корне `https://<username>.github.io/` — переменная `VITE_BASE` не нужна. Для обычного репозитория (`https://<username>.github.io/<repo>/`) задайте `VITE_BASE=/<repo>/`.
+3. **Переменные репозитория**: GitHub → репозиторий → **Settings → Secrets and variables → Actions → Variables**:
+
+   | Variable | Значение |
+   | --- | --- |
+   | `VITE_API_URL` | `https://<backend>.up.railway.app` — обязательно, только origin (без `/api` и слэша в конце) |
+   | `VITE_BASE` | необязательно: `/<repo>/` для project page; `/` или не задавать для `<username>.github.io` |
+
+   Обе переменные вшиваются в бандл на этапе сборки. После их изменения перезапустите workflow: **Actions → Deploy frontend to GitHub Pages → Run workflow**.
+4. **GitHub Pages**: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+5. **Запуск**: сделайте push в `main` или нажмите **Run workflow** во вкладке Actions. Workflow `Deploy frontend to GitHub Pages` соберёт и опубликует фронтенд.
+6. **Проверка**:
+   - сайт открывается и показывает страницу входа VitaPulse;
+   - вход работает: в DevTools → Network запросы идут на `<backend>` с `Access-Control-Allow-Origin: https://<username>.github.io` и `Access-Control-Allow-Credentials: true`, в ответе логина есть `Set-Cookie: vp_token=…; SameSite=None; Secure`;
+   - перезагрузка на `/settings` или `/intakes/3` не даёт 404 (работает `404.html`);
+   - DevTools → Application: Service Worker `sw.js` в статусе activated, scope совпадает с базой (`/` или `/<repo>/`); Manifest читается без ошибок;
+   - офлайн: после посещения разделов данные из `/api/*` доступны без сети (кэш `vp-api-v1`).
+
+### Ограничения и нюансы
+
+- **Кросс-сайтовые cookie**: `<username>.github.io` и `*.up.railway.app` — разные сайты, поэтому вход держится на `CROSS_SITE_COOKIES=true`. Safari (ITP), приватные окна и браузеры с жёсткой блокировкой сторонних cookie могут не отправить cookie входа. Надёжное решение — свой домен: фронтенд `app.example.com` (Pages → Custom domain), API `api.example.com` (Railway → Custom Domain). Это один сайт: `CROSS_SITE_COOKIES` не нужен, `CORS_ORIGIN=https://app.example.com`, `VITE_API_URL=https://api.example.com`.
+- **Только HTTPS**: API на Railway должен открываться по `https://` (Railway выдаёт сертификат автоматически), иначе браузер заблокирует и cookie, и Service Worker.
+- **Push-уведомления**: клик по push открывает ссылки внутри базы (`/<repo>/settings`), Web Push работает с HTTPS-домена Railway, VAPID-ключи хранятся на volume.
+- **Полностью same-origin вариант** без Pages: Railway-сервис из раздела выше отдаёт и фронтенд, и API на одном домене — CORS и кросс-сайтовые cookie не нужны.
 
 ---
 

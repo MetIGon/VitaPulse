@@ -8,6 +8,11 @@ const ACTIVE_CACHES = [SHELL_CACHE, ASSET_CACHE, API_CACHE, PDF_CACHE];
 // User-specific caches: never shared between accounts, cleared on login/logout/401.
 const PRIVATE_CACHE_PREFIXES = ['vp-api-', 'vp-pdfs-'];
 
+// The worker lives at <base>/sw.js: BASE_URL is '/' for root deployments and
+// '/<repo>/' for GitHub Pages project sites. All shell paths are scope-relative.
+const BASE_URL = new URL('./', self.location.href).href;
+const SHELL_INDEX = new URL('index.html', BASE_URL).href;
+
 async function clearPrivateCaches() {
   const keys = await caches.keys();
   await Promise.all(
@@ -18,16 +23,16 @@ async function clearPrivateCaches() {
 }
 
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
-  '/icons/badge-72.png',
-];
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './favicon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/badge-72.png',
+].map((path) => new URL(path, BASE_URL).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -84,12 +89,12 @@ async function handleNavigation(request) {
     const response = await fetch(request);
     if (response && response.ok) {
       const cache = await caches.open(SHELL_CACHE);
-      cache.put('/index.html', response.clone()).catch(() => {});
+      cache.put(SHELL_INDEX, response.clone()).catch(() => {});
     }
     return response;
   } catch (err) {
     const cache = await caches.open(SHELL_CACHE);
-    const cached = (await cache.match('/index.html')) || (await cache.match('/'));
+    const cached = (await cache.match(SHELL_INDEX)) || (await cache.match(BASE_URL));
     if (cached) return cached;
     return new Response(
       '<!doctype html><html lang="ru"><meta charset="utf-8"><title>VitaPulse</title><body style="font-family:system-ui;padding:32px;background:#F6F9F8;color:#14201C"><h1 style="color:#1F6F5C">Нет подключения</h1><p>Откройте VitaPulse один раз онлайн, чтобы приложение сохранилось для просмотра офлайн.</p></body></html>',
@@ -153,9 +158,21 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const isApi = url.pathname.startsWith('/api/');
 
-  // Never intercept Vite dev-server modules/HMR — only production assets and API are cached.
+  // The API may live on another origin (GitHub Pages frontend + Railway backend):
+  // keep the same read cache/offline fallback for it, but never touch other hosts.
+  if (url.origin !== self.location.origin) {
+    if (!isApi) return;
+    if (/^\/api\/analyses\/\d+\/file$/.test(url.pathname)) {
+      event.respondWith(handlePdf(request));
+      return;
+    }
+    if (isCacheableApi(url)) event.respondWith(handleApi(request));
+    return;
+  }
+
+  // Never intercept Vite dev-server modules/HMR - only production assets and API are cached.
   if (
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/@') ||
@@ -171,7 +188,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/api/')) {
+  if (isApi) {
     if (/^\/api\/analyses\/\d+\/file$/.test(url.pathname)) {
       event.respondWith(handlePdf(request));
       return;
@@ -197,12 +214,12 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'VitaPulse';
   const options = {
     body: data.body || 'Откройте VitaPulse, чтобы посмотреть подробности.',
-    icon: data.icon || '/icons/icon-192.png',
-    badge: data.badge || '/icons/badge-72.png',
+    icon: data.icon || new URL('icons/icon-192.png', BASE_URL).href,
+    badge: data.badge || new URL('icons/badge-72.png', BASE_URL).href,
     tag: data.tag || `vitapulse-${Date.now()}`,
     renotify: true,
     vibrate: [120, 60, 120],
-    data: { url: data.url || data.data?.url || '/' },
+    data: { url: data.url || data.data?.url || './' },
     actions: [{ action: 'open', title: 'Открыть VitaPulse' }],
   };
   event.waitUntil(self.registration.showNotification(title, options));
@@ -210,7 +227,12 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  // Notification links are app-relative ('/settings'): resolve them inside the
+  // deploy base so they work both at '/' and at '/<repo>/'.
+  const raw = event.notification.data?.url || './';
+  const targetUrl = /^https?:\/\//i.test(raw)
+    ? raw
+    : new URL(raw.replace(/^\/+/, ''), BASE_URL).href;
   event.waitUntil(
     (async () => {
       const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

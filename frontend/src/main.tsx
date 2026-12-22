@@ -11,12 +11,15 @@ import './index.css';
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element #root not found');
 
+// Works for both root deployments (/) and GitHub Pages project sites (/<repo>/).
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
+
 createRoot(container).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={basename}>
             <App />
           </BrowserRouter>
         </AuthProvider>

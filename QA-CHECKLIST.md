@@ -167,6 +167,17 @@
 - [x] Финальный сброс БД и перезапуск: в БД 4 пользователя (1 админ + 3 пользователя), 12 категорий справочника, 12 приёмов, 232 отметки за 30 дней (пропуски отображаются по расписанию), 3 заметки, 1 опрос, 2 PDF-анализа, 10 уведомлений, 0 push-подписок, 295 событий аналитики; в `uploads/` — 2 PDF-заглушки и `vapid.json`.
 - [x] После сброса `GET /api/health` → `200 {"status":"ok"}`, все демо-аккаунты входят с паролями из README.
 
+## 16. Деплой: GitHub Pages + Railway (проверяется после публикации)
+
+Подготовлено в коде: `.github/workflows/pages.yml`, `VITE_BASE`/`VITE_API_URL`, относительные пути манифеста и SW, `basename` роутера, `SEED_DEMO` / `ADMIN_CONTACT` / `ADMIN_PASSWORD` / `DEMO_PASSWORD`. Локально проверено: сборка с `VITE_BASE=/` и `VITE_BASE=/VitaPulse/`, сид в режимах `SEED_DEMO=true` и `SEED_DEMO=false`.
+
+- [ ] Workflow `Deploy frontend to GitHub Pages` проходит; сайт открывается на `https://<username>.github.io/` (или `/<repo>/`).
+- [ ] Вход работает через `CORS_ORIGIN` + `CROSS_SITE_COOKIES=true`; в DevTools видны `Access-Control-Allow-Origin` / `Allow-Credentials` и cookie `SameSite=None; Secure`.
+- [ ] Перезагрузка на вложенных маршрутах (`/settings`, `/intakes/3`) отдаёт SPA через `404.html`, а не 404.
+- [ ] SW активирован, scope совпадает с базой; Manifest валиден; офлайн открываются оболочка и кэшированные `/api/*` (в том числе с API на другом origin).
+- [ ] Клик по push-уведомлению открывает нужный раздел внутри базы (`/<repo>/...`).
+- [ ] Safari / приватный режим: вход работает на своём домене (same-site) и не зависит от сторонних cookie.
+
 ---
 
 ## Что осталось проверить вручную на стенде
